@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KOFAMIL – Petites annonces en Côte d’Ivoire</title>
+<style>
+:root{--bg:#0d1a14;--hd:#0f3d2a;--card:#14231c;--line:#2a4a3a;--tx:#eef5f0;--mut:#8fa89a;--or:#f58a14}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,sans-serif}
+header{background:var(--hd);padding:16px 20px 20px}
+.w{max-width:1100px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:28px;letter-spacing:1px}
+.bar{display:grid;grid-template-columns:2fr 1.2fr 1fr 1fr 1fr;gap:10px;margin-top:16px}
+input,select,textarea,button{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+button{cursor:pointer}
+button.pri{background:var(--or);border-color:var(--or);color:#1a1000;font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--or)}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:14px 0}
+.cats button.on{background:#e8e8e8;color:#111}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;padding-bottom:40px}
+.ad{background:var(--card);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.ad .ic{font-size:44px;text-align:center;background:#0d1a14;border-radius:10px;padding:18px 0}
+.px{background:#f2c230;color:#222;font-weight:700;border-radius:6px;padding:2px 8px;align-self:flex-start}
+.mut{color:var(--mut);font-size:14px}
+.msg{color:var(--mut);padding:30px 0;text-align:center}
+dialog{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:14px;width:min(420px,94vw);padding:20px}
+dialog::backdrop{background:#000a}
+dialog form{display:grid;gap:10px}
+dialog h2{margin:0 0 4px;font-size:18px}
+.err{color:#ff8a7a;font-size:14px;min-height:18px}
+.ph{width:100%;height:130px;object-fit:cover;border-radius:10px}
+@media(max-width:800px){.bar{grid-template-columns:1fr 1fr}.bar input:first-child{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header><div class="w">
+  <div class="top">
+    <h1>KOFAMIL</h1>
+    <div style="display:flex;gap:10px;align-items:center">
+      <span id="who" class="mut"></span>
+      <button id="btnMine" hidden>Mes annonces</button>
+      <button id="btnAuth">Connexion</button>
+      <button id="btnPub" class="pri">Publier une annonce</button>
+    </div>
+  </div>
+  <div class="bar">
+    <input id="q" placeholder="Que cherchez-vous ?" aria-label="Recherche">
+    <select id="city" aria-label="Ville"><option value="">Toute la Côte d’Ivoire</option></select>
+    <input id="max" type="number" min="0" placeholder="Prix max (FCFA)" aria-label="Prix maximum">
+    <select id="sort" aria-label="Tri"><option value="">Plus récentes</option><option value="price_asc">Prix croissant</option><option value="price_desc">Prix décroissant</option></select>
+  </div>
+</div></header>
+
+<main class="w">
+  <div class="cats" id="cats"></div>
+  <div id="list" class="grid"></div>
+  <div id="msg" class="msg"></div>
+</main>
+
+<dialog id="dAuth">
+  <form id="fAuth">
+    <h2>Connexion et inscription</h2>
+    <input id="aPhone" type="tel" inputmode="numeric" placeholder="+225 Numéro (10 chiffres)" autocomplete="tel">
+    <div style="display:flex;gap:8px"><button type="button" id="bSms" style="flex:1">Code par SMS</button><button type="button" id="bWa" style="flex:1">Code par WhatsApp</button></div>
+    <input id="aCode" placeholder="Code reçu (6 chiffres)" inputmode="numeric" maxlength="6" hidden>
+    <button type="button" id="bCode" class="pri" hidden>Valider le code</button>
+    <div class="mut">Ou avec votre e-mail. Google, Facebook et Apple : bientôt disponibles.</div>
+    <input id="aMail" type="email" placeholder="Adresse e-mail" required autocomplete="email">
+    <input id="aPass" type="password" placeholder="Mot de passe (6 caractères min.)" required autocomplete="current-password">
+    <button class="pri" id="bLogin" type="submit">Se connecter</button>
+    <button type="button" id="bReg">Créer un compte</button>
+    <div class="err" id="aErr" role="alert"></div>
+    <button type="button" data-close>Fermer</button>
+  </form>
+</dialog>
+
+<dialog id="dPub">
+  <form id="fPub">
+    <h2>Publier une annonce</h2>
+    <input id="pTitle" placeholder="Titre" required maxlength="120">
+    <select id="pCat" required></select>
+    <input id="pPrice" type="number" min="0" placeholder="Prix (FCFA)">
+    <input id="pCity" placeholder="Ville" required>
+    <input id="pPhone" placeholder="Téléphone (facultatif)">
+    <textarea id="pDesc" rows="3" placeholder="Description"></textarea>
+    <input id="pPhoto" type="file" accept="image/*" aria-label="Photo">
+    <button class="pri" type="submit">Publier</button>
+    <div class="err" id="pErr" role="alert"></div>
+    <button type="button" data-close>Annuler</button>
+  </form>
+</dialog>
+
+<script>
+const CATS = {Véhicules:'🚗',Immobilier:'🏠',Téléphones:'📱',Maison:'🛋️',Mode:'👗',Emploi:'💼',Services:'🔧',Animaux:'🐓'};
+const $ = id => document.getElementById(id);
+let state = { cat:'', mine:false, token:localStorage.getItem('kf_token'), email:localStorage.getItem('kf_email') };
+
+async function api(url, opts = {}) {
+  opts.headers = { 'Content-Type':'application/json', ...(state.token ? { Authorization:'Bearer ' + state.token } : {}) };
+  if (opts.body && typeof opts.body !== 'string') opts.body = JSON.stringify(opts.body);
+  let r;
+  try { r = await fetch(url, opts); } catch { throw new Error('Serveur injoignable. Réessayez dans un instant.'); }
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || 'Une erreur est survenue.');
+  return data;
+}
+const money = n => n ? Number(n).toLocaleString('fr-FR').replace(/\u202f/g,' ') + ' FCFA' : 'Prix à débattre';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function drawCats() {
+  $('cats').innerHTML = ['Tout', ...Object.keys(CATS)].map(c =>
+    `<button data-c="${c === 'Tout' ? '' : c}" class="${(state.cat === (c === 'Tout' ? '' : c)) && !state.mine ? 'on' : ''}">${CATS[c] || ''} ${c}</button>`).join('');
+  $('pCat').innerHTML = Object.keys(CATS).map(c => `<option>${c}</option>`).join('');
+}
+
+async function load() {
+  $('msg').textContent = 'Chargement…'; $('list').innerHTML = '';
+  const p = new URLSearchParams();
+  if ($('q').value) p.set('q', $('q').value);
+  if (state.cat) p.set('category', state.cat);
+  if ($('city').value) p.set('city', $('city').value);
+  if ($('max').value) p.set('max', $('max').value);
+  if ($('sort').value) p.set('sort', $('sort').value);
+  if (state.mine) p.set('mine', '1');
+  try {
+    const ads = await api('/api/ads?' + p);
+    $('msg').textContent = ads.length ? '' : (state.mine ? 'Vous n’avez pas encore d’annonce. Cliquez sur « Publier une annonce ».' : 'Aucune annonce ne correspond à votre recherche.');
+    $('list').innerHTML = ads.map(a => `
+      <article class="ad">
+        ${a.has_photo ? `<img class="ph" src="/api/ads/${a.id}/photo" alt="" loading="lazy">` : `<div class="ic">${CATS[a.category] || '📦'}</div>`}
+        <span class="px">${money(a.price)}</span>
+        <strong>${esc(a.title)}</strong>
+        <span class="mut">${esc(a.city)} · ${esc(a.category)}</span>
+        ${a.description ? `<span class="mut">${esc(a.description).slice(0,80)}</span>` : ''}
+        ${a.phone ? `<a class="mut" href="tel:${esc(a.phone)}">📞 ${esc(a.phone)}</a>` : ''}
+        ${state.mine ? `<button data-del="${a.id}">Supprimer</button>` : ''}
+      </article>`).join('');
+    if ($('city').options.length === 1) {
+      [...new Set(ads.map(a => a.city))].sort().forEach(c => $('city').add(new Option(c, c)));
+    }
+  } catch (e) { $('msg').textContent = e.message; }
+}
+
+function drawUser() {
+  $('who').textContent = state.email || '';
+  $('btnAuth').textContent = state.token ? 'Déconnexion' : 'Connexion';
+  $('btnMine').hidden = !state.token;
+}
+function setSession(d) {
+  state.token = d.token; state.email = d.email;
+  localStorage.setItem('kf_token', d.token); localStorage.setItem('kf_email', d.email);
+  drawUser();
+}
+
+$('cats').onclick = e => { const b = e.target.closest('button'); if (!b) return; state.cat = b.dataset.c; state.mine = false; drawCats(); load(); };
+['q','max'].forEach(i => $(i).addEventListener('input', () => { clearTimeout(window._t); window._t = setTimeout(load, 300); }));
+['city','sort'].forEach(i => $(i).onchange = load);
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
+
+$('btnAuth').onclick = () => {
+  if (state.token) {
+    state.token = state.email = null; state.mine = false;
+    localStorage.removeItem('kf_token'); localStorage.removeItem('kf_email');
+    drawUser(); drawCats(); load();
+  } else { $('aErr').textContent = ''; $('dAuth').showModal(); }
+};
+$('btnMine').onclick = () => { state.mine = true; drawCats(); load(); };
+$('btnPub').onclick = () => state.token ? $('dPub').showModal() : (($('aErr').textContent = 'Connectez-vous pour publier une annonce.'), $('dAuth').showModal());
+
+async function auth(kind) {
+  $('aErr').textContent = '';
+  try {
+    setSession(await api('/api/' + kind, { method:'POST', body:{ email:$('aMail').value, password:$('aPass').value } }));
+    $('dAuth').close(); load();
+  } catch (e) { $('aErr').textContent = e.message; }
+}
+$('fAuth').onsubmit = e => { e.preventDefault(); auth('login'); };
+$('bReg').onclick = () => auth('register');
+
+$('fPub').onsubmit = async e => {
+  e.preventDefault(); $('pErr').textContent = '';
+  try {
+    const f = $('pPhoto').files[0];
+    const photo = f ? await shrink(f) : null;
+    await api('/api/ads', { method:'POST', body:{ photo, title:$('pTitle').value, category:$('pCat').value, price:$('pPrice').value, city:$('pCity').value, phone:$('pPhone').value, description:$('pDesc').value } });
+    $('fPub').reset(); $('dPub').close(); state.mine = false; load();
+  } catch (e) { $('pErr').textContent = e.message; }
+};
+$('list').onclick = async e => {
+  const id = e.target.dataset.del;
+  if (!id || !confirm('Supprimer cette annonce ?')) return;
+  try { await api('/api/ads/' + id, { method:'DELETE' }); load(); } catch (e) { $('msg').textContent = e.message; }
+};
+
+function shrink(file) {
+  return new Promise((ok, ko) => {
+    const i = new Image();
+    i.onload = () => {
+      const s = Math.min(1, 800 / Math.max(i.width, i.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(i.width * s); c.height = Math.round(i.height * s);
+      c.getContext('2d').drawImage(i, 0, 0, c.width, c.height);
+      ok(c.toDataURL('image/jpeg', 0.7));
+    };
+    i.onerror = () => ko(new Error('Image illisible. Choisissez une photo JPG ou PNG.'));
+    i.src = URL.createObjectURL(file);
+  });
+}
+async function sendCode(channel) {
+  $('aErr').textContent = '';
+  try {
+    await api('/api/otp/send', { method:'POST', body:{ phone:$('aPhone').value, channel } });
+    $('aCode').hidden = $('bCode').hidden = false;
+    $('aErr').textContent = 'Code envoyé. Saisissez-le ci-dessus.';
+  } catch (e) { $('aErr').textContent = e.message; }
+}
+$('bSms').onclick = () => sendCode('sms');
+$('bWa').onclick = () => sendCode('whatsapp');
+$('bCode').onclick = async () => {
+  try {
+    setSession(await api('/api/otp/verify', { method:'POST', body:{ phone:$('aPhone').value, code:$('aCode').value } }));
+    $('dAuth').close(); load();
+  } catch (e) { $('aErr').textContent = e.message; }
+};
+
+drawCats(); drawUser(); load();
+</script>
+</body>
+</html>
