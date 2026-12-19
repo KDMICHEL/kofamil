@@ -1,231 +1,471 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KOFAMIL – Petites annonces en Côte d’Ivoire</title>
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=8d5bebc3-6bac-4785-82c5-34771b606431
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KOFAMIL, petites annonces en Côte d’Ivoire</title>
+<meta name="claude:search" content="Site de petites annonces pour la Côte d’Ivoire, dans le style du Bon Coin ou d’Avito. On cherche par rubrique et par ville, on publie une annonce avec photo en FCFA, on garde des favoris et on contacte le vendeur par téléphone ou WhatsApp.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0d1a14;--hd:#0f3d2a;--card:#14231c;--line:#2a4a3a;--tx:#eef5f0;--mut:#8fa89a;--or:#f58a14}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,sans-serif}
-header{background:var(--hd);padding:16px 20px 20px}
-.w{max-width:1100px;margin:auto}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-h1{margin:0;font-size:28px;letter-spacing:1px}
-.bar{display:grid;grid-template-columns:2fr 1.2fr 1fr 1fr 1fr;gap:10px;margin-top:16px}
-input,select,textarea,button{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-button{cursor:pointer}
-button.pri{background:var(--or);border-color:var(--or);color:#1a1000;font-weight:700}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--or)}
-.cats{display:flex;gap:8px;overflow-x:auto;padding:14px 0}
-.cats button.on{background:#e8e8e8;color:#111}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;padding-bottom:40px}
-.ad{background:var(--card);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px}
-.ad .ic{font-size:44px;text-align:center;background:#0d1a14;border-radius:10px;padding:18px 0}
-.px{background:#f2c230;color:#222;font-weight:700;border-radius:6px;padding:2px 8px;align-self:flex-start}
-.mut{color:var(--mut);font-size:14px}
-.msg{color:var(--mut);padding:30px 0;text-align:center}
-dialog{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:14px;width:min(420px,94vw);padding:20px}
-dialog::backdrop{background:#000a}
-dialog form{display:grid;gap:10px}
-dialog h2{margin:0 0 4px;font-size:18px}
-.err{color:#ff8a7a;font-size:14px;min-height:18px}
-.ph{width:100%;height:130px;object-fit:cover;border-radius:10px}
-@media(max-width:800px){.bar{grid-template-columns:1fr 1fr}.bar input:first-child{grid-column:1/-1}}
-</style>
-</head>
-<body>
-<header><div class="w">
-  <div class="top">
-    <h1>KOFAMIL</h1>
-    <div style="display:flex;gap:10px;align-items:center">
-      <span id="who" class="mut"></span>
-      <button id="btnMine" hidden>Mes annonces</button>
-      <button id="btnAuth">Connexion</button>
-      <button id="btnPub" class="pri">Publier une annonce</button>
-    </div>
-  </div>
-  <div class="bar">
-    <input id="q" placeholder="Que cherchez-vous ?" aria-label="Recherche">
-    <select id="city" aria-label="Ville"><option value="">Toute la Côte d’Ivoire</option></select>
-    <input id="max" type="number" min="0" placeholder="Prix max (FCFA)" aria-label="Prix maximum">
-    <select id="sort" aria-label="Tri"><option value="">Plus récentes</option><option value="price_asc">Prix croissant</option><option value="price_desc">Prix décroissant</option></select>
-  </div>
-</div></header>
-
-<main class="w">
-  <div class="cats" id="cats"></div>
-  <div id="list" class="grid"></div>
-  <div id="msg" class="msg"></div>
-</main>
-
-<dialog id="dAuth">
-  <form id="fAuth">
-    <h2>Connexion et inscription</h2>
-    <input id="aPhone" type="tel" inputmode="numeric" placeholder="+225 Numéro (10 chiffres)" autocomplete="tel">
-    <div style="display:flex;gap:8px"><button type="button" id="bSms" style="flex:1">Code par SMS</button><button type="button" id="bWa" style="flex:1">Code par WhatsApp</button></div>
-    <input id="aCode" placeholder="Code reçu (6 chiffres)" inputmode="numeric" maxlength="6" hidden>
-    <button type="button" id="bCode" class="pri" hidden>Valider le code</button>
-    <div class="mut">Ou avec votre e-mail. Google, Facebook et Apple : bientôt disponibles.</div>
-    <input id="aMail" type="email" placeholder="Adresse e-mail" required autocomplete="email">
-    <input id="aPass" type="password" placeholder="Mot de passe (6 caractères min.)" required autocomplete="current-password">
-    <button class="pri" id="bLogin" type="submit">Se connecter</button>
-    <button type="button" id="bReg">Créer un compte</button>
-    <div class="err" id="aErr" role="alert"></div>
-    <button type="button" data-close>Fermer</button>
-  </form>
-</dialog>
-
-<dialog id="dPub">
-  <form id="fPub">
-    <h2>Publier une annonce</h2>
-    <input id="pTitle" placeholder="Titre" required maxlength="120">
-    <select id="pCat" required></select>
-    <input id="pPrice" type="number" min="0" placeholder="Prix (FCFA)">
-    <input id="pCity" placeholder="Ville" required>
-    <input id="pPhone" placeholder="Téléphone (facultatif)">
-    <textarea id="pDesc" rows="3" placeholder="Description"></textarea>
-    <input id="pPhoto" type="file" accept="image/*" aria-label="Photo">
-    <button class="pri" type="submit">Publier</button>
-    <div class="err" id="pErr" role="alert"></div>
-    <button type="button" data-close>Annuler</button>
-  </form>
-</dialog>
-
+:root{--bg:#fff;--soft:#eef4f0;--ink:#122a20;--mute:#566b61;--green:#0b5a3c;--orange:#f57c14;--tag:#ffd84a;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1c17;--soft:#1a2c24;--ink:#e9f3ee;--mute:#9db5a9;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1c17;--soft:#1a2c24;--ink:#e9f3ee;--mute:#9db5a9;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'Bricolage Grotesque',system-ui,sans-serif}
+header{background:var(--green);color:#fff;padding:16px}.w{max-width:1000px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:10px}
+#ctry{display:flex;align-items:center;gap:5px;background:#ffffff1a;border:1px solid #ffffff59;color:#fff;padding:6px 8px;font-size:12px}#ctry:hover,#langb:hover{background:#ffffff33}
+.flag{display:block;width:30px;height:20px;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px #0000002e;flex:none}#ctry .flag{width:36px;height:24px}
+#langb{border:1px solid #ffffff59;border-radius:8px;margin-left:4px}
+#box .opt{display:flex;align-items:center;gap:10px;text-align:left}#box .opt[aria-current=true]{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green);font-weight:600}h1{margin:0;font-size:34px;font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid #8aa196;border-radius:8px;padding:9px 12px;max-width:100%}
+button{cursor:pointer}.cta{background:var(--orange);border-color:var(--orange);color:#1c1000;font-weight:800}
+.search{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:14px}
+nav{display:flex;gap:8px;overflow-x:auto;padding:14px 16px}nav button{white-space:nowrap;background:var(--soft);border-color:transparent}
+nav button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+main{padding:0 16px 32px}#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:18px 12px;margin-top:12px}
+.card{text-align:left;border:0;padding:0;background:none;display:flex;flex-direction:column;gap:5px}
+.ph{aspect-ratio:4/3;width:100%;background:var(--soft);border-radius:10px;display:grid;place-items:center;font-size:48px;overflow:hidden}.ph img{width:100%;height:100%;object-fit:cover}
+.price{align-self:flex-start;background:var(--tag);color:#211a00;font-weight:800;padding:1px 8px;border-radius:4px}
+small{color:var(--mute)}
+.util{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin-bottom:10px}.util button{background:none;border:0;color:#fff;padding:6px 8px;font-size:14px}.util .sp{flex:1}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-bottom:16px}#tiles[hidden]{display:none}
+#tiles button{border:0;background:var(--soft);border-radius:14px;height:96px;padding:10px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;font-weight:600}#tiles span{align-self:flex-end;font-size:40px;line-height:1}
+#tiles h2{grid-column:1/-1;font-size:18px;margin:8px 0 0}
+dialog{background:var(--bg);color:var(--ink);border:0;border-radius:14px;width:min(460px,94vw);padding:18px}dialog::backdrop{background:#000a}
+dialog form,#detail{display:flex;flex-direction:column;gap:9px}a.cta{padding:10px;border-radius:8px;text-align:center;text-decoration:none}
+/* En-tête KOFAMIL : vert foncé, champs sombres, bouton orange */
+header{background:#0d5c3d}header .util button{font-weight:500}header .util b{font-weight:800}
+header input,header select,.bar button{background:#101a16;color:#fff;border:1px solid #ffffff59;border-radius:8px;padding:11px 14px}
+header ::placeholder{color:#8fa399;opacity:1}
+.bar button{padding:12px 15px}
+.cta{background:#f57c14;border-color:#f57c14;color:#1c1000;font-weight:800;border-radius:10px;padding:12px 18px}
+/* Affichage adaptatif : téléphone, tablette, ordinateur */
+html{-webkit-text-size-adjust:100%}img,svg,video{max-width:100%}
+:root{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.w{width:100%;max-width:1200px}h1{font-size:clamp(24px,6vw,34px)}
+button,input,select,textarea{min-height:44px;font-size:16px}.util button{min-height:40px}
+nav{scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:thin}nav button{scroll-snap-align:start}
+#grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+dialog{max-width:94vw;max-height:90vh;max-height:90dvh;overflow:auto;overscroll-behavior:contain}
+@media(hover:hover){.card:hover .ph{filter:brightness(.94)}.util button:hover{text-decoration:underline}}
+@media(max-width:900px){.search{grid-template-columns:1fr 1fr}.search input[type=search]{grid-column:1/-1}}
+@media(min-width:901px){.search{grid-template-columns:2fr 1.3fr 1fr 1fr}}
+@media(min-width:1100px){#grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:22px 16px}#tiles{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
+@media(max-width:600px){
+ header{padding:12px}main{padding:0 12px 28px}nav{padding:12px}
+ .util{gap:0}.util button{padding:6px 7px;font-size:13px}.util .sp{flex-basis:100%;height:0}
+ .top .cta{width:100%}.brand{gap:8px}
+ #grid{gap:16px 10px}#tiles{grid-template-columns:repeat(auto-fill,minmax(105px,1fr))}#tiles button{height:88px;font-size:14px}#tiles span{font-size:34px}
+ dialog{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:16px 16px 0 0;max-height:92vh;max-height:92dvh;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:380px){.search{grid-template-columns:1fr}#grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}h1{font-size:24px}}
+@media(max-height:480px) and (orientation:landscape){dialog{max-height:96vh;max-height:96dvh}header{padding:10px 16px}}
+/* VIDEO IA */
+#vid{background:#ffffff14;border:1px solid var(--tag);color:var(--tag);border-radius:999px;font-weight:800;font-size:12px;padding:4px 11px;min-height:32px;margin-left:6px;letter-spacing:.3px}#vid:hover{background:var(--tag);color:#211a00;text-decoration:none}
+/* AIDE : messagerie + message audio */
+.hbadge{display:inline-block;min-width:18px;padding:0 5px;margin-left:5px;border-radius:999px;background:#f57c14;color:#1c1000;font-size:12px;font-weight:800;line-height:18px;text-align:center;vertical-align:middle}.hbadge[hidden]{display:none}
+.hlist{display:flex;flex-direction:column;gap:6px;max-height:40vh;overflow:auto;padding:4px}
+.hmsg{max-width:85%;padding:8px 11px;border-radius:12px;background:var(--soft);overflow-wrap:anywhere;align-self:flex-start}.hmsg.me{align-self:flex-end;background:var(--green);color:#fff}.hmsg small{display:block;font-size:11px;margin-top:2px}.hmsg.me small{color:#ffffffb8}
+.hform{display:flex;gap:6px;flex-wrap:wrap}.hform input[type=search]{flex:1;min-width:0}.hform .hc{flex-basis:100%}
+.hitem{text-align:left;display:flex;flex-direction:column;gap:2px}.hitem.new{border-color:var(--orange);box-shadow:inset 0 0 0 1px var(--orange)}.hitem.off{opacity:.6}
+#wstop{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:60;width:58px;height:58px;min-height:58px;padding:0;border-radius:50%;border:0;background:#f57c14;color:#1c1000;display:grid;place-items:center;box-shadow:0 4px 14px #0006}
+#wstop[hidden]{display:none}#wstop::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:3px solid #f57c14;opacity:.6;animation:wp 1.4s ease-out infinite}
+@keyframes wp{from{transform:scale(.85);opacity:.7}to{transform:scale(1.25);opacity:0}}@media(prefers-reduced-motion:reduce){#wstop::after{animation:none}}
+</style></head><body>
+<header><div class="w"><div class="util"><button id="biz">Entreprises ▾</button><button id="jobs">Carrière chez <b>KOFAMIL</b></button><button id="help">Aide</button><button id="catl">Catalogues ▾</button><button id="vid" title="Google Flow"><span aria-hidden="true">🎬</span> VIDEO IA</button><span class="sp"></span><button id="favb" aria-label="Favoris">♡</button><button id="cartb">🛒</button><button id="prof">Connexion</button><button id="langb" aria-label="Langue">🌐 FR ▾</button></div><div class="top"><div class="brand"><button id="ctry" aria-label="Pays"></button><h1>KOFAMIL</h1></div><button class="cta" id="new">Publier une annonce</button></div>
+<div class="search"><input id="q" type="search" placeholder="Que cherchez-vous ?" aria-label="Recherche">
+<select id="city" aria-label="Ville"></select>
+<input id="max" type="number" min="0" placeholder="Prix max (FCFA)" aria-label="Prix maximum">
+<select id="sort" aria-label="Tri"><option value="new">Plus récentes</option><option value="up">Prix croissant</option><option value="down">Prix décroissant</option></select></div>
+<div class="bar"><button id="allb">Toutes les catégories</button></div></div></header>
+<nav class="w" id="cats" aria-label="Rubriques"></nav>
+<main class="w"><div id="tiles"></div><small id="status">Chargement des annonces…</small><div id="grid"></div></main>
+<dialog id="dx"><div id="box" style="display:flex;flex-direction:column;gap:9px"></div></dialog>
+<dialog id="dv"><div id="detail"></div></dialog>
+<dialog id="df"><form id="f">
+<strong>Nouvelle annonce</strong>
+<input name="title" required maxlength="70" placeholder="Titre" aria-label="Titre">
+<select name="cat" aria-label="Rubrique"></select>
+<select name="city" aria-label="Ville"></select>
+<input name="price" type="number" min="0" required placeholder="Prix en FCFA" aria-label="Prix">
+<textarea name="desc" rows="4" maxlength="600" required placeholder="Description" aria-label="Description"></textarea>
+<input name="tel" type="tel" required placeholder="Téléphone (10 chiffres)" aria-label="Téléphone">
+<label>Photo (facultative) <input name="photo" type="file" accept="image/*"></label>
+<small>Votre numéro sera visible par les personnes qui consultent ce site.</small>
+<small id="err" role="alert"></small>
+<button class="cta" id="send">Publier l’annonce</button><button type="button" id="cancel">Annuler</button>
+</form></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-const CATS = {Véhicules:'🚗',Immobilier:'🏠',Téléphones:'📱',Maison:'🛋️',Mode:'👗',Emploi:'💼',Services:'🔧',Animaux:'🐓'};
-const $ = id => document.getElementById(id);
-let state = { cat:'', mine:false, token:localStorage.getItem('kf_token'), email:localStorage.getItem('kf_email') };
-
-async function api(url, opts = {}) {
-  opts.headers = { 'Content-Type':'application/json', ...(state.token ? { Authorization:'Bearer ' + state.token } : {}) };
-  if (opts.body && typeof opts.body !== 'string') opts.body = JSON.stringify(opts.body);
-  let r;
-  try { r = await fetch(url, opts); } catch { throw new Error('Serveur injoignable. Réessayez dans un instant.'); }
-  const data = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(data.error || 'Une erreur est survenue.');
-  return data;
-}
-const money = n => n ? Number(n).toLocaleString('fr-FR').replace(/\u202f/g,' ') + ' FCFA' : 'Prix à débattre';
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
-function drawCats() {
-  $('cats').innerHTML = ['Tout', ...Object.keys(CATS)].map(c =>
-    `<button data-c="${c === 'Tout' ? '' : c}" class="${(state.cat === (c === 'Tout' ? '' : c)) && !state.mine ? 'on' : ''}">${CATS[c] || ''} ${c}</button>`).join('');
-  $('pCat').innerHTML = Object.keys(CATS).map(c => `<option>${c}</option>`).join('');
-}
-
-async function load() {
-  $('msg').textContent = 'Chargement…'; $('list').innerHTML = '';
-  const p = new URLSearchParams();
-  if ($('q').value) p.set('q', $('q').value);
-  if (state.cat) p.set('category', state.cat);
-  if ($('city').value) p.set('city', $('city').value);
-  if ($('max').value) p.set('max', $('max').value);
-  if ($('sort').value) p.set('sort', $('sort').value);
-  if (state.mine) p.set('mine', '1');
-  try {
-    const ads = await api('/api/ads?' + p);
-    $('msg').textContent = ads.length ? '' : (state.mine ? 'Vous n’avez pas encore d’annonce. Cliquez sur « Publier une annonce ».' : 'Aucune annonce ne correspond à votre recherche.');
-    $('list').innerHTML = ads.map(a => `
-      <article class="ad">
-        ${a.has_photo ? `<img class="ph" src="/api/ads/${a.id}/photo" alt="" loading="lazy">` : `<div class="ic">${CATS[a.category] || '📦'}</div>`}
-        <span class="px">${money(a.price)}</span>
-        <strong>${esc(a.title)}</strong>
-        <span class="mut">${esc(a.city)} · ${esc(a.category)}</span>
-        ${a.description ? `<span class="mut">${esc(a.description).slice(0,80)}</span>` : ''}
-        ${a.phone ? `<a class="mut" href="tel:${esc(a.phone)}">📞 ${esc(a.phone)}</a>` : ''}
-        ${state.mine ? `<button data-del="${a.id}">Supprimer</button>` : ''}
-      </article>`).join('');
-    if ($('city').options.length === 1) {
-      [...new Set(ads.map(a => a.city))].sort().forEach(c => $('city').add(new Option(c, c)));
-    }
-  } catch (e) { $('msg').textContent = e.message; }
-}
-
-function drawUser() {
-  $('who').textContent = state.email || '';
-  $('btnAuth').textContent = state.token ? 'Déconnexion' : 'Connexion';
-  $('btnMine').hidden = !state.token;
-}
-function setSession(d) {
-  state.token = d.token; state.email = d.email;
-  localStorage.setItem('kf_token', d.token); localStorage.setItem('kf_email', d.email);
-  drawUser();
-}
-
-$('cats').onclick = e => { const b = e.target.closest('button'); if (!b) return; state.cat = b.dataset.c; state.mine = false; drawCats(); load(); };
-['q','max'].forEach(i => $(i).addEventListener('input', () => { clearTimeout(window._t); window._t = setTimeout(load, 300); }));
-['city','sort'].forEach(i => $(i).onchange = load);
-document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
-
-$('btnAuth').onclick = () => {
-  if (state.token) {
-    state.token = state.email = null; state.mine = false;
-    localStorage.removeItem('kf_token'); localStorage.removeItem('kf_email');
-    drawUser(); drawCats(); load();
-  } else { $('aErr').textContent = ''; $('dAuth').showModal(); }
-};
-$('btnMine').onclick = () => { state.mine = true; drawCats(); load(); };
-$('btnPub').onclick = () => state.token ? $('dPub').showModal() : (($('aErr').textContent = 'Connectez-vous pour publier une annonce.'), $('dAuth').showModal());
-
-async function auth(kind) {
-  $('aErr').textContent = '';
-  try {
-    setSession(await api('/api/' + kind, { method:'POST', body:{ email:$('aMail').value, password:$('aPass').value } }));
-    $('dAuth').close(); load();
-  } catch (e) { $('aErr').textContent = e.message; }
-}
-$('fAuth').onsubmit = e => { e.preventDefault(); auth('login'); };
-$('bReg').onclick = () => auth('register');
-
-$('fPub').onsubmit = async e => {
-  e.preventDefault(); $('pErr').textContent = '';
-  try {
-    const f = $('pPhoto').files[0];
-    const photo = f ? await shrink(f) : null;
-    await api('/api/ads', { method:'POST', body:{ photo, title:$('pTitle').value, category:$('pCat').value, price:$('pPrice').value, city:$('pCity').value, phone:$('pPhone').value, description:$('pDesc').value } });
-    $('fPub').reset(); $('dPub').close(); state.mine = false; load();
-  } catch (e) { $('pErr').textContent = e.message; }
-};
-$('list').onclick = async e => {
-  const id = e.target.dataset.del;
-  if (!id || !confirm('Supprimer cette annonce ?')) return;
-  try { await api('/api/ads/' + id, { method:'DELETE' }); load(); } catch (e) { $('msg').textContent = e.message; }
-};
-
-function shrink(file) {
-  return new Promise((ok, ko) => {
-    const i = new Image();
-    i.onload = () => {
-      const s = Math.min(1, 800 / Math.max(i.width, i.height));
-      const c = document.createElement('canvas');
-      c.width = Math.round(i.width * s); c.height = Math.round(i.height * s);
-      c.getContext('2d').drawImage(i, 0, 0, c.width, c.height);
-      ok(c.toDataURL('image/jpeg', 0.7));
-    };
-    i.onerror = () => ko(new Error('Image illisible. Choisissez une photo JPG ou PNG.'));
-    i.src = URL.createObjectURL(file);
-  });
-}
-async function sendCode(channel) {
-  $('aErr').textContent = '';
-  try {
-    await api('/api/otp/send', { method:'POST', body:{ phone:$('aPhone').value, channel } });
-    $('aCode').hidden = $('bCode').hidden = false;
-    $('aErr').textContent = 'Code envoyé. Saisissez-le ci-dessus.';
-  } catch (e) { $('aErr').textContent = e.message; }
-}
-$('bSms').onclick = () => sendCode('sms');
-$('bWa').onclick = () => sendCode('whatsapp');
-$('bCode').onclick = async () => {
-  try {
-    setSession(await api('/api/otp/verify', { method:'POST', body:{ phone:$('aPhone').value, code:$('aCode').value } }));
-    $('dAuth').close(); load();
-  } catch (e) { $('aErr').textContent = e.message; }
-};
-
-drawCats(); drawUser(); load();
+// À REMPLIR : Supabase > Project Settings > API
+const SUPABASE_URL='https://oryadqgomdyinwbspgcv.supabase.co',SUPABASE_ANON_KEY='sb_publishable_195-EJpy0e3h10dejc1DIw_onl14Uey';const sb=SUPABASE_URL&&window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
+let uid=null,isAdmin=false;
+const session=sb?sb.auth.getSession().then(r=>{uid=r.data.session?.user.id||null;isAdmin=(r.data.session?.user.email||'').toLowerCase()==='konemichel39@gmail.com'}):Promise.resolve();
+if(sb)window.claude={use:async n=>{await session;if(n==='user')return{id:async()=>uid||'visiteur'};
+ return{doc:p=>({set:async v=>{if(!uid)throw new Error('connexion requise');const{error}=await sb.from('ads').upsert({user_id:uid,items:v.items});if(error)throw error}}),
+ collection:()=>({onSnapshot:async(ok,ko)=>{const{data,error}=await sb.from('ads').select('*');if(error)return ko(error);ok({docs:data.map(r=>({id:r.user_id,data:()=>({items:r.items})})),metadata:{fromCache:false}})}})}}};
 </script>
-</body>
-</html>
+<script>
+const $=s=>document.querySelector(s),f=$('#f');
+const save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
+// Pays (tous utilisent le franc CFA) : indicatif, nombre de chiffres du numéro local, villes
+const CO={
+ ci:{fr:'Côte d’Ivoire',en:'Côte d’Ivoire',in:'en Côte d’Ivoire',all:'Toute la Côte d’Ivoire',dial:'225',n:10,cities:['Abidjan','Bouaké','Yamoussoukro','Daloa','San-Pédro','Korhogo','Man','Gagnoa','Abengourou','Grand-Bassam']},
+ sn:{fr:'Sénégal',en:'Senegal',in:'au Sénégal',all:'Tout le Sénégal',dial:'221',n:9,cities:['Dakar','Thiès','Touba','Saint-Louis','Kaolack','Ziguinchor','Mbour','Rufisque']},
+ ml:{fr:'Mali',en:'Mali',in:'au Mali',all:'Tout le Mali',dial:'223',n:8,cities:['Bamako','Sikasso','Ségou','Mopti','Kayes','Koutiala','Gao','Tombouctou']},
+ bf:{fr:'Burkina Faso',en:'Burkina Faso',in:'au Burkina Faso',all:'Tout le Burkina Faso',dial:'226',n:8,cities:['Ouagadougou','Bobo-Dioulasso','Koudougou','Banfora','Ouahigouya','Kaya']},
+ bj:{fr:'Bénin',en:'Benin',in:'au Bénin',all:'Tout le Bénin',dial:'229',n:10,cities:['Cotonou','Porto-Novo','Parakou','Abomey-Calavi','Bohicon','Natitingou']},
+ tg:{fr:'Togo',en:'Togo',in:'au Togo',all:'Tout le Togo',dial:'228',n:8,cities:['Lomé','Sokodé','Kara','Kpalimé','Atakpamé','Tsévié']},
+ ne:{fr:'Niger',en:'Niger',in:'au Niger',all:'Tout le Niger',dial:'227',n:8,cities:['Niamey','Zinder','Maradi','Agadez','Tahoua','Dosso']},
+ cm:{fr:'Cameroun',en:'Cameroon',in:'au Cameroun',all:'Tout le Cameroun',dial:'237',n:9,cities:['Douala','Yaoundé','Bafoussam','Garoua','Bamenda','Maroua','Limbé','Kribi']},
+ ga:{fr:'Gabon',en:'Gabon',in:'au Gabon',all:'Tout le Gabon',dial:'241',n:8,cities:['Libreville','Port-Gentil','Franceville','Oyem','Moanda','Lambaréné']},
+ cg:{fr:'Congo',en:'Congo',in:'au Congo',all:'Tout le Congo',dial:'242',n:9,cities:['Brazzaville','Pointe-Noire','Dolisie','Nkayi','Owando','Ouesso']}};
+const R=(x,y,w,h,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"/>';
+const v3=(a,b,c)=>R(0,0,10,20,a)+R(10,0,10,20,b)+R(20,0,10,20,c),h3=(a,b,c)=>R(0,0,30,7,a)+R(0,6.67,30,7,b)+R(0,13.33,30,6.67,c);
+const star=(x,y,r,c)=>'<polygon fill="'+c+'" points="'+[...Array(10)].map((_,i)=>{const a=Math.PI/5*i-Math.PI/2,k=i%2?r*.382:r;return(x+k*Math.cos(a)).toFixed(2)+','+(y+k*Math.sin(a)).toFixed(2)}).join(' ')+'"/>';
+const FL={ci:v3('#f77f00','#fff','#009e60'),sn:v3('#00853f','#fdef42','#e31b23')+star(15,10,3.6,'#00853f'),ml:v3('#14b53a','#fcd116','#ce1126'),
+ bf:R(0,0,30,10,'#ef2b2d')+R(0,10,30,10,'#009e49')+star(15,10,3.6,'#fcd116'),bj:R(0,0,30,10,'#fcd116')+R(0,10,30,10,'#e8112d')+R(0,0,12,20,'#008751'),
+ tg:[0,1,2,3,4].map(i=>R(0,i*4,30,4,i%2?'#ffce00':'#006a4e')).join('')+R(0,0,12,12,'#d21034')+star(6,6,3.6,'#fff'),
+ ne:h3('#e05206','#fff','#0db02b')+'<circle cx="15" cy="10" r="2.5" fill="#e05206"/>',cm:v3('#007a5e','#ce1126','#fcd116')+star(15,10,3.6,'#fcd116'),
+ ga:h3('#009e60','#fcd116','#3a75c4'),cg:'<polygon points="0,0 18,0 0,20" fill="#009543"/><polygon points="18,0 30,0 12,20 0,20" fill="#fbde4a"/><polygon points="30,0 30,20 12,20" fill="#dc241f"/>'};
+const flag=c=>'<svg class="flag" viewBox="0 0 30 20" aria-hidden="true" focusable="false">'+FL[c]+'</svg>';
+// Traductions : le français sert de clé, l’anglais est la traduction
+const EN={'Entreprises ▾':'Business ▾','Carrière chez':'Careers at','Aide':'Help','Catalogues ▾':'Catalogs ▾','Favoris':'Favorites','Publier une annonce':'Post an ad',
+ 'Que cherchez-vous ?':'What are you looking for?','Recherche':'Search','Ville':'City','Prix max (FCFA)':'Max price (FCFA)','Prix maximum':'Maximum price','Tri':'Sort',
+ 'Plus récentes':'Newest','Prix croissant':'Price: low to high','Prix décroissant':'Price: high to low','Toutes les catégories':'All categories','Rubriques':'Categories',
+ 'Chargement des annonces…':'Loading ads…','Nouvelle annonce':'New ad','Titre':'Title','Rubrique':'Category','Prix en FCFA':'Price in FCFA','Prix':'Price','Téléphone':'Phone',
+ 'Photo (facultative)':'Photo (optional)','Votre numéro sera visible par les personnes qui consultent ce site.':'Your number will be visible to people who visit this site.',
+ 'Publier l’annonce':'Publish the ad','Annuler':'Cancel','Pays':'Country','Changer de pays':'Change country','Choisissez votre pays':'Choose your country','Langue':'Language',
+ 'Les prix restent en FCFA dans tous ces pays.':'Prices stay in FCFA in all these countries.',
+ Tout:'All','Mes annonces':'My ads',Véhicules:'Vehicles',Immobilier:'Real estate',Téléphones:'Phones',Électronique:'Electronics',Maison:'Home',Mode:'Fashion',Emploi:'Jobs',
+ Animaux:'Animals',Vacances:'Holidays','Pièces détachées':'Spare parts',Équipements:'Equipment',Locaux:'Premises',Marchandises:'Goods',
+ 'Tout pour les entreprises':'Everything for business','Panier':'Cart','article(s)':'item(s)',', 🚚 livraison (démo)':', 🚚 delivery (demo)',', annonce d’exemple':', sample ad',
+ ' annonce(s)':' ad(s)','Aucune annonce ici. Changez les filtres ou publiez la première.':'No ads here. Change the filters or post the first one.',
+ 'Annonce d’exemple : aucun vendeur à contacter.':'Sample ad: no seller to contact.','Écrire sur WhatsApp':'Message on WhatsApp','Téléphone : ':'Phone: ',
+ 'Voyez l’article avant de payer. N’envoyez pas d’avance.':'See the item before paying. Never send money in advance.',
+ 'Retirer des favoris':'Remove from favorites','Ajouter aux favoris':'Add to favorites','Retirer du panier':'Remove from cart','Ajouter au panier':'Add to cart',
+ 'Supprimer mon annonce':'Delete my ad','Confirmer la suppression':'Confirm deletion','Suppression impossible, réessayez':'Could not delete, try again','Fermer':'Close',
+ 'Limite de 10 annonces atteinte. Supprimez-en une.':'Limit of 10 ads reached. Delete one.',
+ 'L’annonce n’a pas été publiée. Vérifiez la photo ou vos droits d’accès, puis réessayez.':'The ad was not published. Check the photo or your access rights, then try again.',
+ 'Panier (démonstration)':'Cart (demo)','Total : ':'Total: ','Votre panier est vide.':'Your cart is empty.','Aucun paiement ni aucune livraison n’est effectué.':'No payment or delivery takes place.',
+ 'Publier : touchez « Publier une annonce » et remplissez le formulaire.':'Post: tap “Post an ad” and fill in the form.',
+ 'Acheter : voyez l’article en personne, dans un lieu public, avant de payer.':'Buy: see the item in person, in a public place, before paying.',
+ 'Arnaques : n’envoyez jamais d’avance ni de code reçu par SMS ou mobile money.':'Scams: never send money in advance or a code received by SMS or mobile money.',
+ 'Supprimer : ouvrez votre annonce depuis « Mes annonces ».':'Delete: open your ad from “My ads”.',
+ 'Pour les entreprises':'For businesses','Catalogues':'Catalogs','Carrière chez KOFAMIL':'Careers at KOFAMIL','Manager':'Manager','CDI · Côte d’Ivoire':'Permanent contract · Côte d’Ivoire','Vous encadrez l’équipe, suivez les objectifs de vente et veillez à la qualité du service rendu aux utilisateurs.':'You lead the team, track sales targets and ensure the quality of service to users.','Profil recherché':'Profile','Expérience en management d’équipe':'Team management experience','Sens de l’organisation et du résultat':'Organised and results-driven','Bonne maîtrise du français':'Good command of French','Pour d’autres emplois, consultez la rubrique Emploi.':'For other jobs, see the Jobs category.','Postuler par WhatsApp':'Apply via WhatsApp','Postuler par e-mail':'Apply by e-mail','Avec votre numéro de téléphone':'With your phone number','Numéro':'Number','Numéro de téléphone':'Phone number','Code reçu':'Code received','Valider le code':'Verify code','Code envoyé au ':'Code sent to ','Recevoir le code par SMS':'Get the code by SMS','Recevoir le code par WhatsApp':'Get the code by WhatsApp','Ou continuer avec':'Or continue with','Continuer avec ':'Continue with ','Ou avec une adresse e-mail':'Or with an e-mail address','VIDEO IA':'AI VIDEO','Vidéo IA':'AI video','Créez des vidéos avec l’IA':'Create videos with AI','Texte vers vidéo':'Text to video','Animer une photo':'Animate a photo','Décrivez votre vidéo':'Describe your video','Format':'Format','Vertical (9:16)':'Vertical (9:16)','Horizontal (16:9)':'Horizontal (16:9)','Générer la vidéo':'Generate video','Projets':'Projects','Nouveau':'New','Terminée':'Done','Échec':'Failed','En cours…':'In progress…','Télécharger':'Download','Aucun projet pour le moment.':'No projects yet.','Décrivez votre vidéo (5 caractères minimum).':'Describe your video (5 characters minimum).','Ajoutez une photo.':'Add a photo.','Création en cours… cela peut prendre quelques minutes.':'Creating… this can take a few minutes.','Vidéo prête !':'Video ready!','Le service vidéo n’est pas encore activé.':'The video service is not active yet.','Photo de départ':'Starting photo','Retour':'Back','Ouvrir':'Open','Chargement de Google Flow… Si rien ne s’affiche, touchez « Ouvrir ↗ ».':'Loading Google Flow… If nothing appears, tap “Open ↗”.','Supprimer (administrateur)':'Delete (administrator)','Carrière chez KOFAMIL (à venir)':'Careers at KOFAMIL (coming soon)',
+ 'Aucun poste n’est ouvert pour le moment. Pour chercher un travail, consultez la rubrique Emploi.':'No positions are open at the moment. To look for work, see the Jobs category.',
+ 'Mode aperçu : les annonces publiées ne seront pas enregistrées.':'Preview mode: posted ads will not be saved.','Impossible de charger les annonces. Rouvrez la page.':'Could not load ads. Reload the page.',
+ 'Comptes non configurés':'Accounts not configured','Ajoutez l’adresse et la clé publique Supabase dans le fichier.':'Add the Supabase URL and public key to the file.',
+ 'Se déconnecter':'Sign out','Mon compte':'My account','Connexion':'Sign in','Adresse e-mail':'Email address','Mot de passe (8 caractères minimum)':'Password (at least 8 characters)',
+ 'Mot de passe':'Password','Mot de passe trop court.':'Password too short.','Échec : ':'Failed: ','Consultez votre e-mail pour confirmer le compte.':'Check your email to confirm your account.',
+ 'Connexion et inscription':'Sign in and sign up','Se connecter':'Sign in','Créer un compte':'Create an account',
+ 'Toyota Corolla 2012':'Toyota Corolla 2012','Essence, boîte manuelle, visite technique à jour.':'Petrol, manual gearbox, inspection up to date.','Studio à louer':'Studio for rent',
+ 'Loyer mensuel. Eau et électricité à part.':'Monthly rent. Water and electricity extra.','Smartphone 128 Go':'Smartphone 128 GB','Bon état, avec chargeur.':'Good condition, with charger.',
+ 'Canapé 5 places':'5-seat sofa','Tissu, peu utilisé.':'Fabric, barely used.','Plombier disponible':'Plumber available','Dépannage à domicile, prix de départ.':'Home repairs, starting price.',
+ 'Sacs d’engrais':'Bags of fertilizer','Prix par sac.':'Price per bag.'};
+let lang='fr',country='ci';try{lang=localStorage.getItem('lang')==='en'?'en':'fr';const c=localStorage.getItem('country');if(CO[c])country=c}catch(e){}
+const t=s=>lang==='en'&&EN[s]||s;
+const telOf=(raw,C)=>String(raw||'').replace(/\D/g,'').replace(new RegExp('^'+C.dial+'(?=\\d{'+C.n+'}$)'),'');
+const CATS={Véhicules:'🚗',Immobilier:'🏠',Téléphones:'📱',Électronique:'💻',Maison:'🛋️',Mode:'👗',Emploi:'💼',Services:'🔧',Animaux:'🐓',Agriculture:'🌾',Vacances:'🧳','Pièces détachées':'⚙️',Équipements:'🏗️',Locaux:'🏢',Marchandises:'📦'};
+const BIZ=['Équipements','Locaux','Marchandises'],SHIP=['Téléphones','Électronique','Maison','Mode','Pièces détachées','Marchandises'];
+let cart=[],name='';try{cart=JSON.parse(localStorage.getItem('cart'))||[];name=localStorage.getItem('name')||''}catch(e){}
+// Annonces d’exemple : placées dans les villes du pays choisi
+const DEMO0=[['1','Toyota Corolla 2012','Véhicules',0,4500000,'Essence, boîte manuelle, visite technique à jour.'],['2','Studio à louer','Immobilier',0,90000,'Loyer mensuel. Eau et électricité à part.'],['3','Smartphone 128 Go','Téléphones',1,75000,'Bon état, avec chargeur.'],['4','Canapé 5 places','Maison',2,150000,'Tissu, peu utilisé.'],['5','Plombier disponible','Services',4,5000,'Dépannage à domicile, prix de départ.'],['6','Sacs d’engrais','Agriculture',5,18000,'Prix par sac.']];
+const demo=()=>{const C=CO[country];return DEMO0.map(([n,title,cat,ci,price,desc])=>({id:country==='ci'?n:country+'-'+n,title:t(title),cat,city:C.cities[ci%C.cities.length],price,desc:t(desc),demo:true,t:0,country}))};
+let db=null,me=null,mine=[],shared=[],local=[],cat='Tout',favs=[];
+try{favs=JSON.parse(localStorage.getItem('favs'))||[]}catch(e){}
+const money=p=>Number(p).toLocaleString(lang==='en'?'en-US':'fr-FR')+' FCFA';
+const photo=a=>{const d=el('div','ph');if(String(a.img).startsWith('data:image/jpeg')){const i=el('img');i.src=a.img;i.alt=a.title;d.append(i)}else d.textContent=CATS[a.cat]||'📦';return d};
+const all=()=>[...shared,...local,...demo()];
+function render(){
+ $('#cats').replaceChildren(...['Tout','Favoris','Mes annonces',...Object.keys(CATS)].map(c=>{const b=el('button','',(CATS[c]?CATS[c]+' ':'')+t(c));b.setAttribute('aria-pressed',c===cat);b.onclick=()=>{cat=c;render()};return b}));
+ const q=$('#q').value.toLowerCase(),city=$('#city').value,max=+$('#max').value||Infinity,s=$('#sort').value;
+ $('#tiles').hidden=cat!=='Tout';
+ const tile=c=>{const b=el('button','',t(c));b.append(el('span','',CATS[c]));b.onclick=()=>{cat=c;render()};return b};
+ $('#tiles').replaceChildren(...Object.keys(CATS).filter(c=>!BIZ.includes(c)).map(tile),el('h2','',t('Tout pour les entreprises')),...BIZ.map(tile));
+ $('#cartb').textContent='🛒 '+cart.length;$('#cartb').setAttribute('aria-label',t('Panier')+', '+cart.length+' '+t('article(s)'));$('#favb').textContent='♡ '+favs.length;$('#prof').textContent=name||'Mon profil';
+ const list=all().filter(a=>(a.country||'ci')===country&&(cat==='Tout'||(cat==='Favoris'?favs.includes(a.id):cat==='Mes annonces'?a.own:a.cat===cat))&&(!city||a.city===city)&&a.price<=max&&(a.title+' '+a.desc).toLowerCase().includes(q))
+ .sort((a,b)=>s==='up'?a.price-b.price:s==='down'?b.price-a.price:b.t-a.t);
+ $('#grid').replaceChildren(...list.map(a=>{const b=el('button','card');b.append(photo(a),el('span','price',money(a.price)),el('strong','',a.title),el('small','',a.city+(SHIP.includes(a.cat)?t(', 🚚 livraison (démo)'):'')+(a.demo?t(', annonce d’exemple'):'')));b.onclick=()=>show(a);return b}));
+ $('#status').textContent=list.length?list.length+t(' annonce(s)'):t('Aucune annonce ici. Changez les filtres ou publiez la première.');
+}
+function show(a){
+ const d=$('#detail');d.replaceChildren(photo(a),el('span','price',money(a.price)),el('strong','',a.title),el('small','',t(a.cat)+', '+a.city),el('div','',a.desc));
+ const C=CO[a.country]||CO.ci,tel=telOf(a.tel,C);
+ if(a.demo)d.append(el('small','',t('Annonce d’exemple : aucun vendeur à contacter.')));
+ else if(tel.length===C.n){const w=el('a','cta',t('Écrire sur WhatsApp'));w.href='https://wa.me/'+C.dial+tel;w.target='_blank';w.rel='noopener';d.append(w,el('div','',t('Téléphone : ')+'+'+C.dial+' '+tel),el('small','',t('Voyez l’article avant de payer. N’envoyez pas d’avance.')))}
+ const fav=el('button','',t(favs.includes(a.id)?'Retirer des favoris':'Ajouter aux favoris'));
+ fav.onclick=()=>{favs=favs.includes(a.id)?favs.filter(x=>x!==a.id):[...favs,a.id];try{localStorage.setItem('favs',JSON.stringify(favs))}catch(e){}render();show(a)};d.append(fav);
+ if(SHIP.includes(a.cat)){const k=el('button','',t(cart.includes(a.id)?'Retirer du panier':'Ajouter au panier'));k.onclick=()=>{cart=cart.includes(a.id)?cart.filter(i=>i!==a.id):[...cart,a.id];save('cart',JSON.stringify(cart));render();show(a)};d.append(k)}
+ if(a.own){const x=el('button','',t('Supprimer mon annonce'));x.onclick=async()=>{if(x.dataset.ok!=='1'){x.dataset.ok='1';x.textContent=t('Confirmer la suppression');return}
+  try{if(db){const items=mine.filter(m=>m.id!==a.id);await db.doc('ads/'+me).set({items});mine=items;shared=shared.filter(m=>m.id!==a.id)}else local=local.filter(m=>m.id!==a.id);$('#dv').close();render()}catch(e){x.textContent=t('Suppression impossible, réessayez')}};d.append(x)}
+ if(isAdmin&&!a.own&&a.owner){const x=el('button','','🛡️ '+t('Supprimer (administrateur)'));x.onclick=async()=>{if(x.dataset.ok!=='1'){x.dataset.ok='1';x.textContent=t('Confirmer la suppression');return}
+  try{const items=shared.filter(m=>m.owner===a.owner&&m.id!==a.id).map(({own,demo,owner,...r})=>r);const r=await sb.from('ads').update({items}).eq('user_id',a.owner);if(r.error)throw r.error;shared=shared.filter(m=>m.id!==a.id);$('#dv').close();render()}catch(e){x.textContent=t('Suppression impossible, réessayez')}};d.append(x)}
+ const c=el('button','',t('Fermer'));c.onclick=()=>$('#dv').close();d.append(c);if(!$('#dv').open)$('#dv').showModal();
+}
+async function shrink(file){const im=await createImageBitmap(file),k=Math.min(1,480/Math.max(im.width,im.height)),c=el('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.6)}
+f.onsubmit=async e=>{e.preventDefault();const err=$('#err'),v=Object.fromEntries(new FormData(f)),C=CO[country];
+ if(telOf(v.tel,C).length!==C.n){err.textContent=lang==='en'?'Enter a '+C.n+'-digit number ('+C.en+').':'Saisissez un numéro à '+C.n+' chiffres ('+C.fr+').';return}
+ if(db&&mine.length>=10){err.textContent=t('Limite de 10 annonces atteinte. Supprimez-en une.');return}
+ $('#send').disabled=true;
+ try{const file=v.photo;delete v.photo;const a={...v,country,price:+v.price,id:Date.now()+'-'+Math.random().toString(36).slice(2,7),t:Date.now(),img:file&&file.size?await shrink(file):''};
+  if(db){const items=[...mine,a];await db.doc('ads/'+me).set({items});mine=items;shared=[{...a,own:true},...shared.filter(m=>m.id!==a.id)]}else local.push({...a,own:true});
+  f.reset();err.textContent='';$('#df').close();cat='Tout';render()}
+ catch(x){err.textContent=t('L’annonce n’a pas été publiée. Vérifiez la photo ou vos droits d’accès, puis réessayez.')}
+ $('#send').disabled=false};
+const opt=(s,list)=>list.forEach(x=>s.add(new Option(x,x)));
+function panel(title,...nodes){const c=el('button','',t('Fermer'));c.onclick=()=>$('#dx').close();$('#box').replaceChildren(el('strong','',title),...nodes,c);if(!$('#dx').open)$('#dx').showModal()}
+// Textes fixes de la page : on garde le français d’origine pour pouvoir changer de langue
+const STAT=[],tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+for(let n;(n=tw.nextNode());){const k=n.nodeValue.trim();if(EN[k])STAT.push([n,n.nodeValue,k])}
+document.querySelectorAll('[placeholder],[aria-label]').forEach(e=>['placeholder','aria-label'].forEach(a=>{const v=e.getAttribute(a);if(EN[v])STAT.push([e,v,v,a])}));
+function applyCountry(){
+ const C=CO[country],b=$('#ctry');b.innerHTML=flag(country)+'<span aria-hidden="true">▾</span>';b.setAttribute('aria-label',t('Pays')+' : '+C[lang]+'. '+t('Changer de pays'));b.title=C[lang];
+ document.title=lang==='en'?'KOFAMIL, classifieds in '+C.en:'KOFAMIL, petites annonces '+C.in;
+ const cs=$('#city'),v=cs.value;cs.replaceChildren(new Option(lang==='en'?'All of '+C.en:C.all,''));opt(cs,C.cities);cs.value=C.cities.includes(v)?v:'';
+ f.elements.city.replaceChildren();opt(f.elements.city,C.cities);
+ f.elements.tel.placeholder=lang==='en'?'Phone ('+C.n+' digits)':'Téléphone ('+C.n+' chiffres)';
+}
+function applyLang(){
+ document.documentElement.lang=lang;
+ STAT.forEach(([n,fr,k,a])=>{if(a)n.setAttribute(a,t(k));else n.nodeValue=fr.replace(k,t(k))});
+ const lb=$('#langb');lb.textContent='🌐 '+lang.toUpperCase()+' ▾';lb.setAttribute('aria-label',t('Langue')+' : '+(lang==='en'?'English':'Français'));
+ const s=f.elements.cat,v=s.value;s.replaceChildren(...Object.keys(CATS).map(c=>new Option(t(c),c)));if(v)s.value=v;
+ applyCountry();
+}
+applyLang();
+$('#ctry').onclick=()=>panel(t('Choisissez votre pays'),...Object.keys(CO).map(c=>{const b=el('button','opt');b.innerHTML=flag(c);b.append(CO[c][lang]);b.setAttribute('aria-current',c===country);
+ b.onclick=()=>{country=c;save('country',c);$('#dx').close();applyCountry();render()};return b}),el('small','',t('Les prix restent en FCFA dans tous ces pays.')));
+$('#langb').onclick=()=>panel(t('Langue'),...[['fr','Français'],['en','English']].map(([k,n])=>{const b=el('button','opt',n);b.lang=k;b.setAttribute('aria-current',k===lang);
+ b.onclick=()=>{lang=k;save('lang',k);$('#dx').close();applyLang();render()};return b}));
+['q','city','max','sort'].forEach(i=>$('#'+i).oninput=render);
+$('#new').onclick=()=>$('#df').showModal();$('#cancel').onclick=()=>$('#df').close();
+$('#allb').onclick=()=>panel(t('Toutes les catégories'),...['Tout',...Object.keys(CATS)].map(c=>{const b=el('button','',(CATS[c]||'')+' '+t(c));b.onclick=()=>{cat=c;$('#dx').close();render()};return b}));
+$('#cartb').onclick=()=>{const items=all().filter(a=>cart.includes(a.id));panel(t('Panier (démonstration)'),...items.map(a=>{const b=el('button','',a.title+', '+money(a.price));b.onclick=()=>{$('#dx').close();show(a)};return b}),el('div','',items.length?t('Total : ')+money(items.reduce((s,a)=>s+a.price,0)):t('Votre panier est vide.')),el('small','',t('Aucun paiement ni aucune livraison n’est effectué.')))};
+const pick=(title,list)=>panel(t(title),...list.map(c=>{const b=el('button','',CATS[c]+' '+t(c));b.onclick=()=>{cat=c;$('#dx').close();render()};return b}));
+$('#biz').onclick=()=>pick('Pour les entreprises',BIZ);
+$('#catl').onclick=()=>pick('Catalogues',['Véhicules','Immobilier','Téléphones','Électronique','Pièces détachées']);
+$('#favb').onclick=()=>{cat='Favoris';render()};
+$('#jobs').onclick=()=>{const jb=el('div');jb.style.cssText='border:1px solid #8aa196;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px';
+ jb.append(el('strong','',t('Manager')),el('small','',t('CDI · Côte d’Ivoire')),el('div','',t('Vous encadrez l’équipe, suivez les objectifs de vente et veillez à la qualité du service rendu aux utilisateurs.')),
+ el('strong','',t('Profil recherché')),el('div','','• '+t('Expérience en management d’équipe')),el('div','','• '+t('Sens de l’organisation et du résultat')),el('div','','• '+t('Bonne maîtrise du français')));
+ const ap=el('a','cta',t('Postuler par WhatsApp'));ap.href='https://wa.me/2250708702103?text='+encodeURIComponent(lang==='en'?'Hello, I am applying for the Manager position at KOFAMIL.':'Bonjour, je souhaite postuler au poste de Manager chez KOFAMIL.');ap.target='_blank';ap.rel='noopener';jb.append(ap);
+ const am=el('a','cta',t('Postuler par e-mail'));am.href='mailto:konemichel39@gmail.com?subject='+encodeURIComponent(lang==='en'?'Application: Manager':'Candidature : poste de Manager')+'&body='+encodeURIComponent(lang==='en'?'Hello, I am applying for the Manager position at KOFAMIL.':'Bonjour, je souhaite postuler au poste de Manager chez KOFAMIL.');am.style.cssText='background:var(--bg);color:var(--ink);border:1px solid #8aa196';jb.append(am);
+ panel(t('Carrière chez KOFAMIL'),jb,el('small','',t('Pour d’autres emplois, consultez la rubrique Emploi.')))};
+render();
+(async()=>{try{const [d,u]=await Promise.all([window.claude?.use('db'),window.claude?.use('user')]);const id=u&&await u.id();
+ if(!d||!id){$('#status').textContent=t('Mode aperçu : les annonces publiées ne seront pas enregistrées.');return}
+ me=id;let first=true;$('#new').disabled=true;
+ d.collection('ads').onSnapshot(s=>{db=d;shared=[];s.docs.forEach(doc=>{const items=doc.data().items||[];if(doc.id===me)mine=items.slice();items.forEach(a=>shared.push({...a,demo:false,own:doc.id===me,owner:doc.id}))});
+  if(first&&!s.metadata?.fromCache){first=false}$('#new').disabled=false;render()},()=>{$('#status').textContent=t('Impossible de charger les annonces. Rouvrez la page.')});
+}catch(e){$('#status').textContent=t('Mode aperçu : les annonces publiées ne seront pas enregistrées.')}})();
+</script><script>
+const ICO={
+ google:'<path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09C6.22 6.86 8.87 4.75 12 4.75z"/>',
+ facebook:'<path fill="#1877F2" d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>',
+ apple:'<path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/>',
+ whatsapp:'<path fill="#25D366" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>',
+ sms:'<path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/>'};
+function withIco(b,name,text){b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="flex:none">'+ICO[name]+'</svg><span>'+text.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</span>';b.style.cssText='display:flex;align-items:center;justify-content:center;gap:10px';return b}
+function account(){
+ if(!sb)return panel(t('Comptes non configurés'),el('div','',t('Ajoutez l’adresse et la clé publique Supabase dans le fichier.')));
+ if(uid){const o=el('button','',t('Se déconnecter'));o.onclick=async()=>{await sb.auth.signOut();location.reload()};return panel(t('Mon compte'),o)}
+ const C=CO[country],msg=el('small'),sec=x=>el('strong','',t(x));msg.setAttribute('role','alert');
+ const fail=e=>{msg.textContent=t('Échec : ')+e.message};
+ /* 1. Numéro de téléphone, selon le pays choisi sur la page d’accueil */
+ const row=el('div');row.style.cssText='display:flex;gap:6px;align-items:center';
+ const pre=el('span');pre.innerHTML=flag(country)+' +'+C.dial;pre.style.cssText='display:flex;align-items:center;gap:6px;white-space:nowrap';
+ const ph=el('input');ph.type='tel';ph.inputMode='tel';ph.autocomplete='tel-national';ph.placeholder=t('Numéro')+' ('+C.n+' '+(lang==='en'?'digits':'chiffres')+')';ph.setAttribute('aria-label',t('Numéro de téléphone'));ph.style.flex='1';row.append(pre,ph);
+ const code=el('input');code.inputMode='numeric';code.autocomplete='one-time-code';code.placeholder=t('Code reçu');code.setAttribute('aria-label',t('Code reçu'));code.hidden=true;
+ const vb=el('button','cta',t('Valider le code'));vb.hidden=true;let full='';
+ const send=channel=>async()=>{const n=telOf(ph.value,C);
+  if(n.length!==C.n){msg.textContent=lang==='en'?'Enter a '+C.n+'-digit number ('+C.en+').':'Saisissez un numéro à '+C.n+' chiffres ('+C.fr+').';return}
+  full='+'+C.dial+n;const{error}=await sb.auth.signInWithOtp({phone:full,options:{channel}});
+  if(error)return fail(error);msg.textContent=t('Code envoyé au ')+full;code.hidden=false;vb.hidden=false};
+ vb.onclick=async()=>{const{error}=await sb.auth.verifyOtp({phone:full,token:code.value.trim(),type:'sms'});if(error)fail(error);else location.reload()};
+ const bs=withIco(el('button'),'sms',t('Recevoir le code par SMS'));bs.onclick=send('sms');
+ const bw=withIco(el('button'),'whatsapp',t('Recevoir le code par WhatsApp'));bw.onclick=send('whatsapp');
+ /* 2. Réseaux : Google, Facebook, Apple */
+ const soc=[['google','Google'],['facebook','Facebook'],['apple','Apple']].map(([p,n])=>{const b=withIco(el('button'),p,t('Continuer avec ')+n);
+  b.onclick=async()=>{const r=await sb.auth.signInWithOAuth({provider:p,options:{redirectTo:location.origin+location.pathname}});if(r.error)fail(r.error)};return b});
+ /* 3. Adresse e-mail et mot de passe */
+ const m=el('input'),p=el('input');m.type='email';m.placeholder=t('Adresse e-mail');p.type='password';p.placeholder=t('Mot de passe (8 caractères minimum)');
+ m.setAttribute('aria-label','E-mail');p.setAttribute('aria-label',t('Mot de passe'));
+ const go=(label,signup)=>{const b=el('button',signup?'':'cta',label);b.onclick=async()=>{if(signup&&p.value.length<8){msg.textContent=t('Mot de passe trop court.');return}
+  const c={email:m.value.trim(),password:p.value},r=signup?await sb.auth.signUp(c):await sb.auth.signInWithPassword(c);
+  if(r.error)fail(r.error);else if(r.data.session)location.reload();else msg.textContent=t('Consultez votre e-mail pour confirmer le compte.')};return b};
+ panel(t('Connexion et inscription'),sec('Avec votre numéro de téléphone'),row,bs,bw,code,vb,sec('Ou continuer avec'),...soc,sec('Ou avec une adresse e-mail'),m,p,go(t('Se connecter'),false),go(t('Créer un compte'),true),msg);
+}
+$('#prof').onclick=account;
+$('#new').onclick=()=>uid?$('#df').showModal():account();
+session.then(()=>{$('#prof').textContent=t(uid?'Mon compte':'Connexion')});
+const r0=render;render=()=>{r0();$('#prof').textContent=t(uid?'Mon compte':'Connexion')};
+</script>
+<script>
+/* VIDEO IA : dans l’application mobile, Google Flow s’ouvre dans le navigateur intégré (bouton retour/Terminé) ; sur le web, dans un nouvel onglet */
+document.getElementById('vid').onclick=async()=>{const u='https://labs.google/fx/tools/flow',C=window.Capacitor;
+ try{if(C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.Browser){await C.Plugins.Browser.open({url:u,presentationStyle:'fullscreen'});return}}catch(e){}
+ window.open(u,'_blank','noopener')};
+</script>
+<script>
+// Notification par e-mail de chaque action sur le site (via FormSubmit, vers l’adresse du propriétaire)
+const NOTIFY_TO='konemichel39@gmail.com';let _last='',_lt=0;
+let _cnt=0;
+function notify(action,extra){try{if(++_cnt>60)return;const k=action+JSON.stringify(extra||{}),n=Date.now();if(k===_last&&n-_lt<2000)return;_last=k;_lt=n;
+ fetch('https://formsubmit.co/ajax/'+NOTIFY_TO,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',Accept:'application/json'},
+ body:JSON.stringify({_subject:'KOFAMIL : '+action,_template:'table',_captcha:'false',action,page:location.href,date:new Date().toLocaleString('fr-FR'),pays:(typeof country!=='undefined'?country:''),langue:(typeof lang!=='undefined'?lang:''),...(extra||{})})}).catch(()=>{})}catch(e){}}
+notify('Visite du site');
+document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b)return;if(b.dataset.quiet)return;
+ const label=(b.getAttribute('aria-label')||b.textContent||'').trim().replace(/\s+/g,' ').slice(0,80);if(!label)return;
+ const d=b.closest('dialog'),em=d&&d.querySelector('input[type=email]'),tl=d&&d.querySelector('input[type=tel]'),x={};if(em&&em.value)x.email_saisi=em.value;if(tl&&tl.value)x.telephone_saisi=tl.value;
+ notify('Clic : '+label,x)},true);
+document.getElementById('f').addEventListener('submit',()=>{const v=Object.fromEntries(new FormData(document.getElementById('f')));
+ notify('Nouvelle annonce publiée',{titre:v.title,rubrique:v.cat,ville:v.city,prix:v.price,telephone:v.tel})},true);
+let _qt;['q','city','max','sort'].forEach(i=>document.getElementById(i).addEventListener('input',e=>{clearTimeout(_qt);_qt=setTimeout(()=>notify('Recherche / filtre',{champ:i,valeur:e.target.value}),2000)}));
+</script>
+<script>
+/* AIDE : messagerie (e-mail au propriétaire + réponses affichées sur le site) et message audio d’accueil */
+Object.assign(EN,{'Écrivez votre demande ici…':'Write your request here…','Votre réponse…':'Your reply…','Envoyer':'Send','Votre demande':'Your request','Votre réponse':'Your reply',
+ 'E-mail ou téléphone (facultatif)':'Email or phone (optional)','Fermer la discussion':'Close the discussion','Confirmer la fermeture':'Confirm closing',
+ 'Cette discussion est fermée. Vous pouvez poser une nouvelle question.':'This discussion is closed. You can ask a new question.','Retour au site':'Back to the site','Retour à la liste':'Back to the list',
+ 'Message non envoyé, réessayez.':'Message not sent, try again.','Trop de messages, patientez un peu.':'Too many messages, please wait a little.',
+ 'La messagerie n’est pas disponible pour le moment.':'Messaging is not available right now.','Chargement impossible, réessayez.':'Could not load, try again.',
+ 'nouveau(x) message(s)':'new message(s)','Visiteur':'Visitor','Aucune demande pour le moment.':'No requests yet.','Questions fréquentes':'Frequently asked questions',
+ 'Nous avons bien reçu votre demande. La réponse s’affichera ici, et le nombre de messages apparaîtra à côté du bouton Aide.':'We received your request. The reply will appear here, and the number of messages will show next to the Help button.',
+ 'Couper le son':'Mute','Messages reçus':'Messages received','Écrire à cet utilisateur':'Write to this user','Fermée':'Closed'});
+(()=>{
+const D=s=>new Date(s).toLocaleString(lang==='en'?'en-US':'fr-FR',{dateStyle:'short',timeStyle:'short'});
+let tok='';try{tok=localStorage.getItem('helpTok')||''}catch(e){}
+if(tok.length<32){tok=[...crypto.getRandomValues(new Uint8Array(32))].map(b=>b.toString(16).padStart(2,'0')).join('');save('helpTok',tok)}
+const hb=$('#help'),bd=el('span','hbadge');bd.hidden=true;hb.append(bd);
+const setBadge=n=>{bd.textContent=n>99?'99+':n;bd.hidden=!n;n?hb.setAttribute('aria-label',t('Aide')+', '+n+' '+t('nouveau(x) message(s)')):hb.removeAttribute('aria-label')};
+const rpc=async(fn,a)=>{if(!sb)throw new Error('off');const r=await sb.rpc(fn,a);if(r.error)throw r.error;return r.data};
+const mail=(subject,f)=>{try{fetch('https://formsubmit.co/ajax/'+NOTIFY_TO,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',Accept:'application/json'},
+ body:JSON.stringify({_subject:subject,_template:'table',_captcha:'false',page:location.href,date:new Date().toLocaleString('fr-FR'),pays:country,langue:lang,...f})}).catch(()=>{})}catch(e){}};
+const bub=(m,adm)=>{const me=adm?m.sender==='admin':m.sender==='user',d=el('div','hmsg '+(me?'me':'ot'));d.append(el('div','',m.body),el('small','',(!adm&&m.sender==='admin'?'KOFAMIL · ':'')+D(m.at||m.created_at)));return d};
+const FAQ=()=>[el('strong','',t('Questions fréquentes')),...['Publier : touchez « Publier une annonce » et remplissez le formulaire.','Acheter : voyez l’article en personne, dans un lieu public, avant de payer.','Arnaques : n’envoyez jamais d’avance ni de code reçu par SMS ou mobile money.','Supprimer : ouvrez votre annonce depuis « Mes annonces ».'].map(s=>el('div','',t(s)))];
+const leave=()=>{const b=$('#box').lastElementChild;if(b&&b.tagName==='BUTTON')b.textContent=t('Retour au site')};
+const bottom=()=>{const l=$('#box .hlist');if(l)l.scrollTop=l.scrollHeight};
+const mkForm=(ph,withContact)=>{const f2=el('form','hform'),q=el('input');q.type='search';q.id='hq';q.maxLength=1000;q.required=true;q.placeholder=t(ph);q.setAttribute('aria-label',t(ph));q.autocomplete='off';
+ const go=el('button','cta',t('Envoyer'));go.dataset.quiet='1';f2.append(q,go);let ci=null;
+ if(withContact){ci=el('input','hc');ci.maxLength=80;ci.placeholder=t('E-mail ou téléphone (facultatif)');ci.setAttribute('aria-label',ci.placeholder);f2.append(ci)}
+ const err=el('small');err.setAttribute('role','alert');return{f2,q,go,ci,err}};
+let timer=null,mode=null,sig='',aid=null;
+$('#dx').addEventListener('close',()=>{clearInterval(timer);mode=null});
+const startTimer=()=>{clearInterval(timer);timer=setInterval(()=>{if(!mode||document.hidden)return;mode==='u'?userHelp(true):adminHelp(aid,true)},15000)};
+
+/* ---- côté utilisateur ---- */
+async function userHelp(silent){
+ mode='u';let d=null;
+ try{d=await rpc('help_get',{p_token:tok,p_mark_read:true});setBadge(0)}catch(e){}
+ const th=d&&d.thread,msgs=(d&&d.messages)||[],open=!!th&&th.status==='open',s=d?(th?th.id+th.status+msgs.length:'none'):'err';
+ if(silent&&s===sig)return;sig=s;
+ const keep=silent&&$('#hq')?$('#hq').value:'',nodes=[];
+ if(!d){nodes.push(el('div','',t('La messagerie n’est pas disponible pour le moment.')),...FAQ())}
+ else{
+  if(th){const l=el('div','hlist');msgs.forEach(m=>l.append(bub(m,false)));nodes.push(l);
+   if(open&&msgs.length&&msgs[msgs.length-1].sender==='user')nodes.push(el('small','',t('Nous avons bien reçu votre demande. La réponse s’affichera ici, et le nombre de messages apparaîtra à côté du bouton Aide.')));
+   if(!open)nodes.push(el('small','',t('Cette discussion est fermée. Vous pouvez poser une nouvelle question.')))}
+  const F=mkForm(th&&open?'Votre réponse…':'Écrivez votre demande ici…',!(th&&open));F.q.value=keep;
+  F.f2.onsubmit=async e=>{e.preventDefault();const v=F.q.value.trim();if(!v)return;F.go.disabled=true;F.err.textContent='';
+   try{const c=F.ci?F.ci.value.trim():'',id=await rpc('help_send',{p_token:tok,p_body:v,p_contact:c||null});
+    mail('KOFAMIL Aide : '+(open?'réponse de l’utilisateur':'nouvelle demande'),{message:v,contact:c,compte_connecte:uid?'oui':'non',discussion:id,pour_repondre:'Connectez-vous sur le site avec '+NOTIFY_TO+', puis touchez « Aide » : '+location.origin+location.pathname});
+    sig='';await userHelp()}
+   catch(x){F.err.textContent=t(/trop/i.test(String(x&&x.message))?'Trop de messages, patientez un peu.':'Message non envoyé, réessayez.');F.go.disabled=false}};
+  nodes.push(F.f2,F.err);
+  if(th&&open){const c=el('button','',t('Fermer la discussion'));c.dataset.quiet='1';
+   c.onclick=async()=>{if(c.dataset.ok!=='1'){c.dataset.ok='1';c.textContent=t('Confirmer la fermeture');return}
+    try{await rpc('help_close',{p_token:tok,p_thread:th.id});mail('KOFAMIL Aide : discussion fermée par l’utilisateur',{discussion:th.id});sig='';await userHelp()}catch(x){c.textContent=t('Message non envoyé, réessayez.')}};nodes.push(c)}
+  nodes.push(...FAQ())}
+ panel(t('Aide'),...nodes);leave();bottom();startTimer()}
+
+/* ---- côté administrateur (vous) : connectez-vous avec konemichel39@gmail.com ---- */
+async function adminHelp(openId,silent){
+ mode='a';aid=openId;let rows;
+ try{const r=await sb.from('help_threads').select('id,status,contact,updated_at,help_messages(id,sender,body,created_at)').order('updated_at',{ascending:false}).limit(50);if(r.error)throw r.error;rows=r.data}
+ catch(e){if(!silent)panel(t('Aide'),el('div','',t('Chargement impossible, réessayez.')));return}
+ rows.forEach(r=>r.help_messages.sort((a,b)=>a.id-b.id));
+ const lastU=r=>r.status==='open'&&r.help_messages.length&&r.help_messages[r.help_messages.length-1].sender==='user';
+ setBadge(rows.filter(lastU).length);
+ const s=openId+'|'+rows.map(r=>r.id+r.status+r.help_messages.length).join(',');if(silent&&s===sig)return;sig=s;
+ const keep=silent&&$('#hq')?$('#hq').value:'',th=openId&&rows.find(r=>r.id===openId),nodes=[];
+ if(th){
+  const back=el('button','',t('Retour à la liste'));back.dataset.quiet='1';back.onclick=()=>{sig='';adminHelp(null)};
+  const l=el('div','hlist');th.help_messages.forEach(m=>l.append(bub(m,true)));nodes.push(back,el('small','',(th.contact||t('Visiteur'))+' · '+D(th.updated_at)),l);
+  if(th.status==='open'){const F=mkForm('Votre réponse…',false);F.q.value=keep;
+   F.f2.onsubmit=async e=>{e.preventDefault();const v=F.q.value.trim();if(!v)return;F.go.disabled=true;
+    try{const r=await sb.from('help_messages').insert({thread_id:th.id,sender:'admin',body:v});if(r.error)throw r.error;sig='';adminHelp(th.id)}catch(x){F.err.textContent=t('Message non envoyé, réessayez.');F.go.disabled=false}};
+   const c=el('button','',t('Fermer la discussion'));c.dataset.quiet='1';
+   c.onclick=async()=>{if(c.dataset.ok!=='1'){c.dataset.ok='1';c.textContent=t('Confirmer la fermeture');return}
+    const r=await sb.from('help_threads').update({status:'closed'}).eq('id',th.id);if(!r.error){sig='';adminHelp(null)}};
+   nodes.push(F.f2,F.err,c)}
+  else nodes.push(el('small','',t('Fermée')))}
+ else{
+  nodes.push(el('strong','',t('Messages reçus')));
+  if(!rows.length)nodes.push(el('div','',t('Aucune demande pour le moment.')));
+  rows.forEach(r=>{const last=r.help_messages[r.help_messages.length-1],b=el('button','hitem'+(lastU(r)?' new':'')+(r.status==='open'?'':' off'));b.dataset.quiet='1';
+   b.append(el('strong','',(lastU(r)?'● ':'')+(r.contact||t('Visiteur'))+(r.status==='open'?'':' · '+t('Fermée'))),el('span','',last?last.body.slice(0,90):''),el('small','',D(r.updated_at)));
+   b.onclick=()=>{sig='';adminHelp(r.id)};nodes.push(b)})}
+ panel(t('Aide'),...nodes);leave();bottom();startTimer()}
+
+hb.onclick=async()=>{await session;isAdmin&&sb?adminHelp(null):userHelp()};
+
+/* pastille : nombre de messages à côté du bouton Aide */
+const poll=async()=>{if(!sb||document.hidden||mode)return;
+ try{await session;if(isAdmin){const r=await sb.from('help_threads').select('id,help_messages(id,sender)').eq('status','open').limit(100);if(r.error)throw r.error;
+   setBadge(r.data.filter(x=>x.help_messages.length&&x.help_messages.sort((a,b)=>a.id-b.id)[x.help_messages.length-1].sender==='user').length)}
+  else setBadge(+(await rpc('help_unread',{p_token:tok}))||0)}catch(e){}};
+poll();setInterval(poll,30000);document.addEventListener('visibilitychange',poll);
+
+/* ---- message audio d’accueil ---- */
+if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')return;
+const ss=speechSynthesis;let btn=null,running=false,played=false,stopped=false,last=0;
+try{played=sessionStorage.getItem('welcomed')==='1'}catch(e){}
+const SCRIPT=()=>{const C=CO[country];return lang==='en'?[
+ 'Welcome to KOFAMIL, classifieds in '+C.en+'.',
+ 'To buy, search by keyword, by city or by maximum price, or browse the categories: vehicles, real estate, phones, jobs, services and many more.',
+ 'To sell, tap Post an ad, add a photo, your price in CFA francs and your phone number. Buyers contact you directly on WhatsApp or by phone.',
+ 'Save the ads you like in your favorites and find them again at any time.',
+ 'Businesses have their own categories: equipment, premises and goods. You can also see the career offers at KOFAMIL, and try the AI video tool.',
+ 'The site works in ten African countries, in French or English. Change the country or the language at the top of the page.',
+ 'Any question? Tap Help, write your request, and our team will answer you right here.',
+ 'For your safety, always see the item before paying, and never send money in advance. Enjoy your visit to KOFAMIL!']
+:['Bienvenue sur KOFAMIL, les petites annonces '+C.in+'.',
+ 'Pour acheter, cherchez par mot, par ville ou par prix maximum, ou parcourez les rubriques : véhicules, immobilier, téléphones, emploi, services, et bien d’autres.',
+ 'Pour vendre, touchez Publier une annonce, ajoutez une photo, votre prix en francs CFA et votre numéro. Les acheteurs vous contactent directement par WhatsApp ou par téléphone.',
+ 'Ajoutez vos annonces préférées en favoris et retrouvez-les à tout moment.',
+ 'Les entreprises ont leurs propres rubriques : équipements, locaux et marchandises. Vous pouvez aussi consulter les offres de carrière chez KOFAMIL, et essayer notre outil Vidéo I A.',
+ 'Le site fonctionne dans dix pays d’Afrique, en français ou en anglais. Changez le pays ou la langue en haut de la page.',
+ 'Une question ? Touchez Aide, écrivez votre demande, et notre équipe vous répond ici même.',
+ 'Pour votre sécurité, voyez toujours l’article avant de payer, et n’envoyez jamais d’argent à l’avance. Bonne visite sur KOFAMIL !']};
+const mkBtn=()=>{btn=el('button');btn.id='wstop';btn.type='button';btn.dataset.quiet='1';btn.hidden=true;btn.title=t('Couper le son');btn.setAttribute('aria-label',btn.title);
+ btn.innerHTML='<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+ btn.onclick=()=>stop(true);document.body.append(btn)};
+function hide(){running=false;if(btn)btn.hidden=true}
+function stop(byUser){if(byUser)stopped=true;try{ss.cancel()}catch(e){}hide()}
+function begin(){
+ if(running||stopped||played)return;running=true;
+ const parts=SCRIPT(),L=lang==='en'?'en':'fr',vs=ss.getVoices(),v=vs.find(x=>x.lang.toLowerCase().startsWith(L)&&x.localService)||vs.find(x=>x.lang.toLowerCase().startsWith(L));
+ try{ss.cancel()}catch(e){}
+ let started=false,blocked=false;
+ const block=()=>{if(blocked||started)return;blocked=true;try{ss.cancel()}catch(e){}running=false;if(btn)btn.hidden=true;waitGesture()};
+ parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p);u.lang=L==='en'?'en-US':'fr-FR';if(v)u.voice=v;u.rate=1;
+  if(i===0)u.onstart=()=>{started=true;played=true;try{sessionStorage.setItem('welcomed','1')}catch(e){}if(!btn)mkBtn();if(!stopped)btn.hidden=false};
+  u.onerror=e=>{if(e.error==='not-allowed')block()};
+  if(i===parts.length-1)u.onend=()=>hide();
+  ss.speak(u)});
+ setTimeout(()=>{if(!started)block()},1500)}
+let waiting=false;
+function waitGesture(){if(waiting||played||stopped)return;waiting=true;
+ const go=e=>{if(e.target&&e.target.closest&&e.target.closest('dialog'))return;['pointerdown','keydown','touchend'].forEach(n=>removeEventListener(n,go,true));waiting=false;begin()};
+ ['pointerdown','keydown','touchend'].forEach(n=>addEventListener(n,go,true))}
+/* si une fenêtre s’ouvre ou si l’on quitte la page, le son s’arrête (l’icône flottante ne serait plus cliquable) */
+const sm=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){if(running)stop(true);return sm.apply(this,arguments)};
+addEventListener('pagehide',()=>stop(false));document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)stop(false)});
+if(ss.getVoices().length)setTimeout(begin,600);else{let g=false;const go=()=>{if(g)return;g=true;begin()};ss.addEventListener('voiceschanged',()=>setTimeout(go,300),{once:true});setTimeout(go,1200)}
+})();
+</script>
+</body></html>
