@@ -100,7 +100,7 @@ dialog{max-width:94vw;max-height:90vh;max-height:90dvh;overflow:auto;overscroll-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 // À REMPLIR : Supabase > Project Settings > API
-const SUPABASE_URL='https://oryadqgomdyinwbspgcv.supabase.co',SUPABASE_ANON_KEY='sb_publishable_195-EJpy0e3h10dejc1DIw_onl14Uey';const sb=SUPABASE_URL&&window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
+const SUPABASE_URL='https://oryadqgomdyinwbspgcv.supabase.co',SUPABASE_ANON_KEY='sb_publishable_F-vGEtVw--aAT-0xZW4UPg_VmUhCehj';const sb=SUPABASE_URL&&window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
 let uid=null,isAdmin=false;
 const session=sb?sb.auth.getSession().then(r=>{uid=r.data.session?.user.id||null;isAdmin=(r.data.session?.user.email||'').toLowerCase()==='konemichel39@gmail.com'}):Promise.resolve();
 if(sb)window.claude={use:async n=>{await session;if(n==='user')return{id:async()=>uid||'visiteur'};
