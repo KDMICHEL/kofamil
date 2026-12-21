@@ -1,8 +1,5 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8">
-<!-- This site is hosted on Netlify. Anyone can build and deploy a site
-     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=8d5bebc3-6bac-4785-82c5-34771b606431
-     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>KOFAMIL, petites annonces en Côte d’Ivoire</title>
 <link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#0d5c3d"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="KOFAMIL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -124,6 +121,30 @@ html body{top:0!important}
 @media(max-width:380px){.search{grid-template-columns:minmax(0,1fr)}}
 select{text-overflow:ellipsis}
 .thumbs,.gal{display:flex;gap:6px;overflow-x:auto}.thumbs:empty{display:none}.thumbs img,.gal img.t{width:56px;height:56px;flex:none;object-fit:cover;border-radius:8px;border:2px solid transparent}.gal img.t{cursor:pointer}.gal img.t.on{border-color:var(--orange)}.gal0{display:flex;flex-direction:column;gap:6px}.geo{display:flex;flex-direction:column;gap:4px}.geo.ok #geob{border-color:var(--green)}
+
+/* ===== Refonte mobile KOFAMIL ===== */
+.crow{display:flex;flex-direction:column;gap:6px;padding:10px;background:var(--soft);border-radius:12px}
+.crow button:first-child{text-align:left;border:0;background:none;font-weight:700;padding:0}
+#grid .card{background:var(--bg);border-radius:14px;box-shadow:0 2px 10px #0000001f;padding:8px;gap:4px}
+#grid .card .ph{border-radius:10px}
+#cats button,nav button{border-radius:999px}
+#promo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 14px;padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,#fff1e0,#ffd9b0);color:#3a2200;border:1px solid #f57c14}
+#promo b{font-size:17px;line-height:1.25}#promo button{background:var(--orange);border-color:var(--orange);color:#1c1000;font-weight:800;border-radius:999px;white-space:nowrap}
+#bnav{display:none}
+#fprog{height:6px;border-radius:6px;background:var(--soft);overflow:hidden}#fprog i{display:block;height:100%;background:var(--orange);width:50%;transition:width .25s}
+#upd{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:200;background:var(--orange);color:#1c1000;font-weight:800;border:0;border-radius:14px;padding:14px;box-shadow:0 6px 20px #0006}
+.secure{background:#fff7e0;color:#4a3600;border:1px solid #e8c766;border-radius:12px;padding:10px 12px;font-size:14px}
+@media(max-width:600px){
+ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+ #bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--bg);border-top:1px solid #0002;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));justify-content:space-around;align-items:flex-end}
+ #bnav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;padding:4px 8px;position:relative;color:var(--mute)}#bnav button span{font-size:22px;line-height:1}
+ #bnav .plus{background:var(--orange);color:#1c1000;width:56px;height:56px;border-radius:50%;margin-top:-26px;box-shadow:0 4px 14px #f57c1488;justify-content:center;font-weight:800}#bnav .plus span{font-size:30px}
+ #bnav b{position:absolute;top:0;right:4px;background:var(--orange);color:#1c1000;border-radius:9px;min-width:17px;font-size:11px;line-height:17px;text-align:center}
+ .util .ic#help,.acts #new{display:none}
+ #dv{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;padding:0 0 90px;overflow:auto;margin:0}
+ #detail{padding:0 14px 14px}#detail .gal{margin:0 -14px}
+ #detail .cta{position:sticky;bottom:0;z-index:5}
+}
 </style></head><body>
 <div id="pin"></div>
 <header><div class="w"><div class="top"><div class="brand"><button id="ctry" aria-label="Pays"></button><h1 aria-label="KOFAMIL, petites annonces"><canvas id="logo" role="img" aria-label="KOFAMIL petites annonces"></canvas></h1></div><div class="acts"><button id="catl">Faire un don</button><button class="cta" id="new">Publier une annonce</button><button id="inst" hidden>Installer l’application</button></div></div>
@@ -272,7 +293,7 @@ function show(a){
  else if(tel.length===C.n){const w=el('a','cta',t('Écrire sur WhatsApp'));w.href='https://wa.me/'+C.dial+tel+'?text='+encodeURIComponent(waMsg(a));w.target='_blank';w.rel='noopener';const ca=el('a','cta','📞 '+t('Appeler'));ca.href='tel:+'+C.dial+tel;d.append(w,ca,el('div','',t('Téléphone : ')+'+'+C.dial+' '+tel),el('small','',t('Voyez l’article avant de payer. N’envoyez pas d’avance.')))}
  const fav=el('button','',t(favs.includes(a.id)?'Retirer des favoris':'Ajouter aux favoris'));
  fav.onclick=()=>{favs=favs.includes(a.id)?favs.filter(x=>x!==a.id):[...favs,a.id];try{localStorage.setItem('favs',JSON.stringify(favs))}catch(e){}render();show(a)};d.append(fav);
- if(SHIP.includes(a.cat)){const k=el('button','',t(cart.includes(a.id)?'Retirer du panier':'Ajouter au panier'));k.onclick=()=>{cart=cart.includes(a.id)?cart.filter(i=>i!==a.id):[...cart,a.id];save('cart',JSON.stringify(cart));render();show(a)};d.append(k)}
+ {const k=el('button','cta',t(cart.includes(a.id)?'Retirer du panier':'Ajouter au panier'));k.onclick=()=>{cart=cart.includes(a.id)?cart.filter(i=>i!==a.id):[...cart,a.id];save('cart',JSON.stringify(cart));render();show(a)};d.append(k)}
  if(a.own){const x=el('button','',t('Supprimer mon annonce'));x.onclick=async()=>{if(x.dataset.ok!=='1'){x.dataset.ok='1';x.textContent=t('Confirmer la suppression');return}
   try{if(db){const items=mine.filter(m=>m.id!==a.id);await db.doc('ads/'+me).set({items});mine=items;shared=shared.filter(m=>m.id!==a.id)}else local=local.filter(m=>m.id!==a.id);$('#dv').close();render()}catch(e){x.textContent=t('Suppression impossible, réessayez')}};d.append(x)}
  if(isAdmin&&!a.own&&a.owner){const x=el('button','','🛡️ '+t('Supprimer (administrateur)'));x.onclick=async()=>{if(x.dataset.ok!=='1'){x.dataset.ok='1';x.textContent=t('Confirmer la suppression');return}
@@ -341,7 +362,15 @@ $('#langb').onclick=()=>panel(t('Langue'),...[['fr','Français'],['en','English'
 ['q','city','max','sort'].forEach(i=>$('#'+i).oninput=render);
 $('#new').onclick=()=>$('#df').showModal();$('#cancel').onclick=()=>$('#df').close();
 $('#allb').onclick=()=>panel(t('Toutes les catégories'),...['Tout',...Object.keys(CATS)].map(c=>{const b=el('button','',(CATS[c]||'')+' '+t(c));b.onclick=()=>{cat=c;$('#dx').close();render()};return b}));
-$('#cartb').onclick=()=>{const items=all().filter(a=>cart.includes(a.id));panel(t('Panier (démonstration)'),...items.map(a=>{const b=el('button','',a.title+', '+money(a.price,a.country));b.onclick=()=>{$('#dx').close();show(a)};return b}),el('div','',items.length?t('Total : ')+totalMoney(items):t('Votre panier est vide.')),el('small','',t('Aucun paiement ni aucune livraison n’est effectué.')))};
+function openCart(){cart=cart.filter(id=>all().some(a=>a.id===id));save('cart',JSON.stringify(cart));render();const items=all().filter(a=>cart.includes(a.id));
+ const redo=()=>{$('#dx').close();openCart()};
+ const rows=items.map(a=>{const r=el('div','crow'),C=CO[a.country]||CO.ci,tel=telOf(a.tel,C);
+  const v=el('button','',a.title+' · '+money(a.price,a.country));v.onclick=()=>{$('#dx').close();show(a)};r.append(v);
+  if(!a.demo&&tel.length===C.n){const w=el('a','cta',t('Écrire sur WhatsApp'));w.href='https://wa.me/'+C.dial+tel+'?text='+encodeURIComponent(waMsg(a));w.target='_blank';w.rel='noopener';r.append(w)}
+  const x=el('button','',t('Retirer du panier'));x.onclick=()=>{cart=cart.filter(i=>i!==a.id);save('cart',JSON.stringify(cart));render();redo()};r.append(x);return r});
+ const clr=el('button','',t('Vider le panier'));clr.onclick=()=>{cart=[];save('cart','[]');render();redo()};
+ panel(t('Mon panier'),...rows,el('div','',items.length?t('Total : ')+totalMoney(items):t('Votre panier est vide.')),...(items.length?[clr]:[]),el('small','',t('Écrivez à chaque vendeur sur WhatsApp pour conclure. Voyez l’article avant de payer.')))}
+$('#cartb').onclick=openCart;
 const pick=(title,list)=>panel(t(title),...list.map(c=>{const b=el('button','',CATS[c]+' '+t(c));b.onclick=()=>{cat=c;$('#dx').close();render()};return b}));
 function aboutPage(){
  const h=x=>{const e=el('strong','',t(x));e.style.cssText='display:block;margin-top:10px;color:var(--orange)';return e},
@@ -595,11 +624,11 @@ function hide(){running=false;if(btn)btn.hidden=true}
 function stop(byUser){if(byUser)stopped=true;try{ss.cancel()}catch(e){}hide()}
 function begin(){
  if(running||stopped||played||window.GLANG)return;running=true;
- const parts=SCRIPT(),L=lang,vs=ss.getVoices(),v=vs.find(x=>x.lang.toLowerCase().startsWith(L)&&x.localService)||vs.find(x=>x.lang.toLowerCase().startsWith(L));
+ const parts=SCRIPT(),L=lang,vs=ss.getVoices(),v=vs.filter(x=>x.lang.toLowerCase().startsWith(L)).map(x=>{const n=(x.name+' '+x.voiceURI).toLowerCase();let k=0;if(/natural|neural|online|premium|enhanced|siri|wavenet|google|studio/.test(n))k+=10;if(!x.localService)k+=3;if(/compact|espeak|robot/.test(n))k-=8;if(x.lang.toLowerCase().replace('_','-')===LOC[L].toLowerCase())k+=2;return[k,x]}).sort((a,b)=>b[0]-a[0]).map(a=>a[1])[0];
  try{ss.cancel()}catch(e){}
  let started=false,blocked=false;
  const block=()=>{if(blocked||started)return;blocked=true;try{ss.cancel()}catch(e){}running=false;if(btn)btn.hidden=true;waitGesture()};
- parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p);u.lang=LOC[L];if(v)u.voice=v;u.rate=i===0?1.1:1;u.pitch=i===0?1.3:1;
+ parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p);u.lang=LOC[L];if(v)u.voice=v;u.rate=.94;u.pitch=1;u.volume=1;
   if(i===0)u.onstart=()=>{started=true;played=true;try{sessionStorage.setItem('welcomed','1')}catch(e){}if(!btn)mkBtn();if(!stopped)btn.hidden=false};
   u.onerror=e=>{if(e.error==='not-allowed')block()};
   if(i===parts.length-1)u.onend=()=>hide();
@@ -735,8 +764,7 @@ place();mq.addEventListener?mq.addEventListener('change',place):mq.addListener(p
 <script>
 /* Application installable (PWA) : bouton « Installer l’application » */
 (()=>{const b=document.getElementById('inst');if(!b)return;let dp=null;
-if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)return;
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(sa)return;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;b.hidden=false});
 addEventListener('appinstalled',()=>{b.hidden=true;dp=null});
 const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;if(ios)b.hidden=false;
@@ -751,5 +779,99 @@ b.onclick=async()=>{if(dp){dp.prompt();try{await dp.userChoice}catch(e){}dp=null
 (()=>{const id=new URLSearchParams(location.search).get('annonce');if(!id)return;let n=0;
 const iv=setInterval(()=>{const a=(typeof shared!=='undefined'?shared:[]).find(x=>String(x.id)===id);
  if(a){clearInterval(iv);try{history.replaceState(null,'',location.pathname)}catch(e){}show(a)}else if(++n>60)clearInterval(iv)},500)})();
+</script>
+
+<script>
+/* Barre du bas, bannière « Vendez vite », publication en 2 étapes, notice sécurité */
+(()=>{const g=id=>document.getElementById(id),main=document.querySelector('main');
+const nb=document.createElement('nav');nb.id='bnav';nb.setAttribute('aria-label','Navigation');
+const B=(ic,lb,fn,cls)=>{const b=document.createElement('button');b.type='button';if(cls)b.className=cls;b.dataset.quiet='1';b.innerHTML='<span>'+ic+'</span>'+lb;b.onclick=fn;nb.append(b);return b};
+B('🏠','Accueil',()=>{scrollTo({top:0,behavior:'smooth'})});
+B('♡','Favoris',()=>g('favb').click());
+B('+','Publier',()=>g('new').click(),'plus');
+const mb=B('✉️','Messages',()=>g('msgb').click());
+B('👤','Profil',()=>g('prof').click());
+document.body.append(nb);
+const bd=document.createElement('b');const sync=()=>{const x=g('msgb').querySelector('.hbadge,.badge,b,sup'),v=x?x.textContent.trim():'';bd.textContent=v;bd.hidden=!v||v==='0';if(!bd.parentNode)mb.append(bd)};
+new MutationObserver(sync).observe(g('msgb'),{childList:true,subtree:true,characterData:true});sync();
+const pr=document.createElement('div');pr.id='promo';pr.innerHTML='<b>Vendez vite et gratuitement sur KOFAMIL !</b>';const pb=document.createElement('button');pb.textContent='Publier une annonce';pb.dataset.quiet='1';pb.onclick=()=>g('new').click();pr.append(pb);main.prepend(pr);
+/* publication en 2 étapes */
+const f=g('f'),q=n=>f.querySelector(n),title=q('strong'),pg=document.createElement('div');pg.id='fprog';pg.innerHTML='<i></i>';
+const st=document.createElement('small');st.id='fstep';
+const s1=document.createElement('div'),s2=document.createElement('div');[s1,s2].forEach(d=>{d.style.cssText='display:flex;flex-direction:column;gap:9px'});
+const lab=q('label'),prev=g('prev');s1.append(lab,prev,q('[name=title]'),q('[name=cat]'),q('[name=city]'));
+const rest=[q('[name=price]'),q('[name=desc]'),q('[name=tel]'),q('.geo'),...f.querySelectorAll('small:not(#err):not(#fstep):not(#geos)'),g('err')].filter(Boolean);s2.append(...rest);
+const nx=document.createElement('button');nx.type='button';nx.className='cta';nx.textContent='Suivant';const bk=document.createElement('button');bk.type='button';bk.textContent='Retour';
+f.insertBefore(pg,g('send'));f.insertBefore(st,g('send'));f.insertBefore(s1,g('send'));f.insertBefore(s2,g('send'));f.insertBefore(nx,g('send'));f.insertBefore(bk,g('send'));
+let step=1;const go=n=>{step=n;s1.hidden=n!==1;s2.hidden=n!==2;nx.hidden=n!==1;bk.hidden=n!==2;g('send').hidden=n!==2;pg.firstChild.style.width=n*50+'%';st.textContent='Étape '+n+' sur 2'};
+nx.onclick=()=>{const ok=['title','cat','city'].every(k=>f.elements[k].reportValidity());if(ok)go(2)};bk.onclick=()=>go(1);
+f.addEventListener('keydown',e=>{if(e.key==='Enter'&&step===1&&e.target.tagName!=='TEXTAREA'){e.preventDefault();nx.click()}});
+g('df').addEventListener('close',()=>go(1));g('new').addEventListener('click',()=>go(1),true);go(1);
+/* notice sécurité dans le détail */
+const dd=g('detail'),ob=new MutationObserver(()=>{if(dd.querySelector('.secure')||!dd.querySelector('strong'))return;const n=document.createElement('div');n.className='secure';n.textContent='🛡️ Achat sécurisé : ne payez jamais avant d’avoir vu l’article. Rendez-vous dans un lieu public.';const a=dd.querySelector('a.cta');a?a.before(n):dd.append(n)});ob.observe(dd,{childList:true});
+})();
+</script>
+<script>
+/* Mise à jour : bouton « Mettre à jour » à l’ouverture ou au retour dans l’application */
+(()=>{let base=null,shown=false;const hs=t=>{let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return String(h)};
+const bar=()=>{if(shown)return;shown=true;const b=document.createElement('button');b.id='upd';b.dataset.quiet='1';b.textContent='🔄 Nouvelle version disponible : Mettre à jour';
+ b.onclick=async()=>{b.textContent='Mise à jour…';try{if(window.caches)for(const k of await caches.keys())await caches.delete(k);const rg=await navigator.serviceWorker.getRegistration();if(rg){await rg.update();rg.waiting&&rg.waiting.postMessage('SKIP_WAITING')}}catch(e){}setTimeout(()=>location.reload(),400)};document.body.append(b)};
+const chk=async()=>{try{const h=hs(await (await fetch('/?v='+Date.now(),{cache:'no-store'})).text());let p=null;try{p=localStorage.getItem('kv')}catch(e){}
+ if(base===null){base=h;try{localStorage.setItem('kv',h)}catch(e){}if(p&&p!==h)bar()}else if(h!==base)bar()}catch(e){}};
+if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').then(r=>{r.update().catch(()=>{});r.addEventListener('updatefound',()=>{const n=r.installing;n&&n.addEventListener('statechange',()=>{if(n.state==='installed'&&navigator.serviceWorker.controller)bar()})})}).catch(()=>{})}
+chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,20*60*1000)})();
+</script>
+<style>
+/* Fiche annonce sombre et futuriste */
+#dv{--bg:#0b1210;--ink:#eef5f1;--mute:#98aba1;--soft:#16231e;background:linear-gradient(180deg,#0e1a15,#0b1210);color:var(--ink);padding:0;overflow:auto;border:1px solid #ffffff1f;width:min(460px,100vw);max-width:100vw;max-height:94dvh;border-radius:22px;box-shadow:0 0 0 1px #14d27a22,0 20px 60px #000c}
+#dv::backdrop{background:#000d}
+@media(max-width:600px){#dv{width:100vw;height:100dvh;max-height:100dvh;border-radius:0;margin:0}}
+#dv #detail{gap:0;padding:0}
+#dv button{background:#16231e;border-color:#ffffff26;color:#eef5f1}
+.hero{position:relative;overflow:hidden}.hero .ph{aspect-ratio:4/4.3;border-radius:0;background:#16231e}
+.hov{position:absolute;z-index:3;display:flex;gap:8px}
+#dv .pill{background:#000a;backdrop-filter:blur(8px);color:#fff;border:1px solid #ffffff33;border-radius:999px;padding:7px 12px;font-size:13px}
+.hero .gal{position:absolute;left:8px;right:8px;bottom:8px;z-index:3}.hero .gal img.t{width:60px;height:46px;border-radius:10px;border:2px solid #ffffff55}.hero .gal img.t.on{border-color:#fff}
+.pchip{position:absolute;left:10px;z-index:3;background:var(--orange);color:#1c1000;font-weight:800;padding:4px 10px;border-radius:8px}
+.dbody{padding:16px;display:flex;flex-direction:column;gap:12px}.dt{font-size:22px;font-weight:800;line-height:1.2}.dp{font-size:34px;font-weight:800}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips span{border:1px solid #ffffff26;border-radius:10px;padding:6px 10px;font-size:13px;color:var(--mute);background:#ffffff0a}
+.sell{border:1px solid #ffffff26;border-radius:16px;padding:14px;background:#ffffff0a;display:flex;flex-direction:column;gap:10px}
+#dv .secure{background:#2b2410;border-color:#8a6d1f;color:#f3dca0}
+.dbar{position:sticky;bottom:0;display:flex;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:#0b1210ee;backdrop-filter:blur(10px);border-top:1px solid #ffffff1f;z-index:5}
+#dv .dbar a{flex:1;margin:0;position:static;font-weight:800;border-radius:12px;color:#fff;background:#14573b;border:0}#dv .dbar a:first-child{background:var(--orange);color:#1c1000}
+</style>
+<script>
+(()=>{const d=document.getElementById('detail'),dv=document.getElementById('dv');
+const ago=t=>{if(!(t>1e12))return'';const m=Math.max(1,Math.round((Date.now()-t)/6e4));return 'Publié '+(m<60?'il y a '+m+' min':m<1440?'il y a '+Math.round(m/60)+' h':'il y a '+Math.round(m/1440)+' j')};
+const mk=(g,c,x)=>{const e=document.createElement(g);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const prev=show;
+show=function(a){const was=dv.open;prev(a);try{style(a)}catch(e){console.error(e)}if(!was)dv.scrollTop=0};
+function style(a){
+ const bt=[...d.children].filter(x=>x.tagName==='BUTTON'),by=r=>bt.find(b=>r.test(b.textContent));
+ const wa=d.querySelector('a.cta[href^="https://wa.me"]'),ca=d.querySelector('a.cta[href^="tel:"]'),dm=by(/✉️/),fav=by(/favoris/i),cart=by(/panier/i),map=d.querySelector('a[href*="google.com/maps"]'),pr=d.querySelector('.price'),desc=[...d.children].find(x=>x.tagName==='DIV'&&x.textContent===a.desc),close=bt[bt.length-1],ph=d.querySelector('.ph'),row=d.querySelector('.gal');
+ const extra=bt.filter(b=>![dm,fav,cart,close].includes(b)),price=pr?pr.textContent:'';
+ const hero=mk('div','hero');hero.append(ph);
+ const top=mk('div','hov');top.style.cssText='top:calc(10px + env(safe-area-inset-top,0px));left:10px;right:10px;justify-content:space-between';
+ const back=mk('button','pill','←');back.setAttribute('aria-label','Fermer');back.onclick=()=>dv.close();
+ const rt=mk('div');rt.style.cssText='display:flex;gap:8px';
+ const sh=mk('button','pill','⤴ Partager');sh.onclick=async()=>{const u=location.origin+'/?annonce='+encodeURIComponent(a.id);try{if(navigator.share)await navigator.share({title:a.title,url:u});else{await navigator.clipboard.writeText(u);sh.textContent='Lien copié ✓'}}catch(e){}};
+ const fv=mk('button','pill',(fav&&/Retirer/.test(fav.textContent)?'♥':'♡')+' Favoris');fv.onclick=()=>fav&&fav.click();
+ rt.append(sh,fv);top.append(back,rt);hero.append(top);
+ const imgs=row?[...row.querySelectorAll('img.t')]:[];
+ if(imgs.length>1){const cnt=mk('div','pill hov','');cnt.style.cssText='top:calc(58px + env(safe-area-inset-top,0px));left:10px;font-size:12px';
+  const upd=()=>{const i=Math.max(0,imgs.findIndex(x=>x.classList.contains('on')));cnt.textContent='📷 '+(i+1)+'/'+imgs.length};upd();hero.append(cnt,row);
+  imgs.forEach(x=>x.addEventListener('click',()=>setTimeout(upd,0)));
+  [['‹',-1,'left'],['›',1,'right']].forEach(([c,k,sd])=>{const b=mk('button','pill hov',c);b.style.cssText='top:40%;'+sd+':10px;font-size:20px;padding:4px 12px';b.onclick=()=>{const i=imgs.findIndex(x=>x.classList.contains('on'));imgs[(i+k+imgs.length)%imgs.length].click()};hero.append(b)})}
+ const chip=mk('div','pchip',price);chip.style.bottom=imgs.length>1?'80px':'10px';hero.append(chip);
+ const body=mk('div','dbody');body.append(mk('div','dt',a.title),mk('div','dp',price));
+ const ch=mk('div','chips');['📍 '+a.city,'🏷️ '+(a.cat||''),ago(a.t)?'🕒 '+ago(a.t):''].filter(Boolean).forEach(x=>ch.append(mk('span','',x)));body.append(ch);
+ if(dm){dm.textContent='💬 Discuter en direct';const sl=mk('div','sell');sl.append(mk('strong','','Vendeur particulier'),dm);body.append(sl)}
+ else if(a.demo)body.append(mk('small','','Annonce d’exemple : aucun vendeur à contacter.'));
+ body.append(mk('div','secure','🛡️ Achat sécurisé KOFAMIL : ne payez jamais avant d’avoir vu l’article. Rendez-vous dans un lieu public.'),mk('strong','','Description'));
+ if(desc)body.append(desc);if(map)body.append(map);
+ if(cart){cart.classList.remove('cta');body.append(cart)}extra.forEach(b=>body.append(b));
+ const bar=mk('div','dbar');if(wa)bar.append(wa);if(ca){ca.textContent='📞 Appeler ('+ca.getAttribute('href').slice(4)+')';bar.append(ca)}
+ d.replaceChildren(hero,body,...(bar.children.length?[bar]:[]));
+}})();
 </script>
 </body></html>

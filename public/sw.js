@@ -1,6 +1,8 @@
-// KOFAMIL : service worker minimal. Réseau d'abord, la page enregistrée sert seulement si l'on est hors ligne.
-const C='kofamil-v1';
-self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.add('/')).catch(()=>{}))});
+// KOFAMIL : service worker. Réseau d'abord, la page enregistrée ne sert qu'hors ligne.
+// Changez le numéro de version à chaque mise en ligne pour forcer la mise à jour.
+const C='kofamil-v2';
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.add('/')).catch(()=>{}))});
+self.addEventListener('message',e=>{if(e.data==='SKIP_WAITING')self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
  const r=e.request;
