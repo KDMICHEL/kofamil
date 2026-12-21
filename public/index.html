@@ -123,6 +123,7 @@ html body{top:0!important}
 @media(max-width:900px){.search{grid-template-columns:repeat(2,minmax(0,1fr))}.search input[type=search]{grid-column:1/-1}}
 @media(max-width:380px){.search{grid-template-columns:minmax(0,1fr)}}
 select{text-overflow:ellipsis}
+.thumbs,.gal{display:flex;gap:6px;overflow-x:auto}.thumbs:empty{display:none}.thumbs img,.gal img.t{width:56px;height:56px;flex:none;object-fit:cover;border-radius:8px;border:2px solid transparent}.gal img.t{cursor:pointer}.gal img.t.on{border-color:var(--orange)}.gal0{display:flex;flex-direction:column;gap:6px}.geo{display:flex;flex-direction:column;gap:4px}.geo.ok #geob{border-color:var(--green)}
 </style></head><body>
 <div id="pin"></div>
 <header><div class="w"><div class="top"><div class="brand"><button id="ctry" aria-label="Pays"></button><h1 aria-label="KOFAMIL, petites annonces"><canvas id="logo" role="img" aria-label="KOFAMIL petites annonces"></canvas></h1></div><div class="acts"><button id="catl">Faire un don</button><button class="cta" id="new">Publier une annonce</button><button id="inst" hidden>Installer l’application</button></div></div>
@@ -144,7 +145,7 @@ select{text-overflow:ellipsis}
 <input name="price" type="number" min="0" required placeholder="Prix en FCFA" aria-label="Prix">
 <textarea name="desc" rows="4" maxlength="600" required placeholder="Description" aria-label="Description"></textarea>
 <input name="tel" type="tel" required placeholder="Téléphone (10 chiffres)" aria-label="Téléphone">
-<label>Photo (facultative) <input name="photo" type="file" accept="image/*"></label>
+<label>Photos (facultatives, 4 maximum) <input name="photo" type="file" accept="image/*" multiple></label><div id="prev" class="thumbs"></div><div class="geo"><button type="button" id="geob">📍 Activer ma localisation</button><small id="geos">Obligatoire : l’annonce affichera l’emplacement du produit.</small></div>
 <small>Votre numéro sera visible par les personnes qui consultent ce site.</small>
 <small id="err" role="alert"></small>
 <button class="cta" id="send">Publier l’annonce</button><button type="button" id="cancel">Annuler</button>
@@ -194,7 +195,7 @@ const EN={'Informations du don':'Donation details','Image du don (QR code, facul
  'Que cherchez-vous ?':'What are you looking for?','Recherche':'Search','Ville':'City','Prix max (FCFA)':'Max price (FCFA)','Prix maximum':'Maximum price','Tri':'Sort',
  'Plus récentes':'Newest','Prix croissant':'Price: low to high','Prix décroissant':'Price: high to low','Toutes les catégories':'All categories','Rubriques':'Categories',
  'Chargement des annonces…':'Loading ads…','Nouvelle annonce':'New ad','Titre':'Title','Rubrique':'Category','Prix en FCFA':'Price in FCFA','Prix':'Price','Téléphone':'Phone',
- 'Photo (facultative)':'Photo (optional)','Votre numéro sera visible par les personnes qui consultent ce site.':'Your number will be visible to people who visit this site.',
+ 'Photo (facultative)':'Photo (optional)','Photos (facultatives, 4 maximum)':'Photos (optional, 4 max)','📍 Activer ma localisation':'📍 Turn on my location','Obligatoire : l’annonce affichera l’emplacement du produit.':'Required: the ad will show where the product is.','Localisation en cours…':'Locating…','Localisation activée':'Location on','Emplacement enregistré (précision environ 100 m).':'Location saved (accurate to about 100 m).','Localisation refusée. Autorisez-la dans les réglages du navigateur, puis réessayez.':'Location denied. Allow it in your browser settings, then try again.','Activez votre localisation pour publier : elle sera affichée dans l’annonce.':'Turn on your location to post: it will be shown in the ad.','Voir l’emplacement du produit sur la carte':'See the product’s location on the map','Appeler':'Call','Nom d’utilisateur':'Username','Nom d’utilisateur (pour créer un compte)':'Username (to create an account)','Nom trop court.':'Name too short.','Nom enregistré.':'Name saved.','Enregistrer le nom':'Save name','Choisissez votre nom d’utilisateur':'Choose your username','Ce nom sera affiché sur votre compte. Deux personnes peuvent avoir le même nom : votre adresse e-mail ou votre numéro vous identifie.':'This name is shown on your account. Two people can share a name: your email or phone number identifies you.','Message non envoyé. Réessayez, ou écrivez-nous sur WhatsApp : +225 07 08 70 21 03.':'Message not sent. Try again, or write to us on WhatsApp: +225 07 08 70 21 03.','Votre numéro sera visible par les personnes qui consultent ce site.':'Your number will be visible to people who visit this site.',
  'Publier l’annonce':'Publish the ad','Annuler':'Cancel','Pays':'Country','Changer de pays':'Change country','Choisissez votre pays':'Choose your country','Langue':'Language',
  'Prix en FCFA en Afrique, en euros en Europe et en dollars ailleurs.':'Prices are in FCFA in Africa, euros in Europe and dollars elsewhere.',
  Tout:'All','Mes annonces':'My ads',Véhicules:'Vehicles',Immobilier:'Real estate',Téléphones:'Phones',Électronique:'Electronics',Maison:'Home',Mode:'Fashion',Emploi:'Jobs',
@@ -247,6 +248,7 @@ const cv=(p,c)=>{const u=CUR(c);if(u==='FCFA')return p;const v=p*RATE[u],st=v>=1
 const money=(p,c)=>{c=c||country;const u=CUR(c),n=Number(p).toLocaleString(LOC[lang]);return u==='FCFA'?n+' FCFA':lang==='en'?u+n:n+' '+u};
 const totalMoney=items=>{const T=new Map();items.forEach(a=>{const c=a.country||'ci',u=CUR(c),e=T.get(u)||{v:0,c};e.v+=a.price;T.set(u,e)});return [...T.values()].map(e=>money(e.v,e.c)).join(' + ')};
 const photo=a=>{const d=el('div','ph');if(String(a.img).startsWith('data:image/jpeg')){const i=el('img');i.src=a.img;i.alt=a.title;d.append(i)}else d.textContent=CATS[a.cat]||'📦';return d};
+const gallery=a=>{const list=[a.img,...(a.more||[])].filter(x=>String(x).startsWith('data:image/jpeg'));if(list.length<2)return photo(a);const w=el('div','gal0'),main=photo({...a,img:list[0]}),row=el('div','gal');list.forEach((u,i)=>{const im=el('img','t'+(i?'':' on'));im.src=u;im.alt=a.title+' '+(i+1);im.onclick=()=>{main.querySelector('img').src=u;row.querySelectorAll('img').forEach(x=>x.classList.toggle('on',x===im))};row.append(im)});w.append(main,row);return w};
 const all=()=>[...shared,...local,...demo()];
 function render(){
  $('#cats').replaceChildren(...['Tout','Favoris','Mes annonces',...Object.keys(CATS)].map(c=>{const b=el('button','',(CATS[c]?CATS[c]+' ':'')+t(c));b.setAttribute('aria-pressed',c===cat);b.onclick=()=>{cat=c;render()};return b}));
@@ -263,10 +265,11 @@ function render(){
 const waMsg=a=>{const c=a.country||country,u=CUR(c),n=Number(a.price).toLocaleString('fr-FR');
  return 'Bonjour, je suis intéressé(e) par votre annonce sur KOFAMIL :\n\n📌 *'+a.title+'*\n💰 '+n+' '+u+'\n📍 '+(a.city||'')+'\n🔗 '+location.origin+'/?annonce='+encodeURIComponent(a.id)+'\n\nEst-ce toujours disponible ?'};
 function show(a){
- const d=$('#detail');d.replaceChildren(photo(a),el('span','price',money(a.price,a.country)),el('strong','',a.title),el('small','',t(a.cat)+', '+a.city),el('div','',a.desc));
+ const d=$('#detail');d.replaceChildren(gallery(a),el('span','price',money(a.price,a.country)),el('strong','',a.title),el('small','',t(a.cat)+', '+a.city),el('div','',a.desc));
+ if(typeof a.lat==='number'&&typeof a.lng==='number'){const m=el('a','','📍 '+t('Voir l’emplacement du produit sur la carte'));m.href='https://www.google.com/maps?q='+a.lat+','+a.lng;m.target='_blank';m.rel='noopener';d.append(m)}
  const C=CO[a.country]||CO.ci,tel=telOf(a.tel,C);
  if(a.demo)d.append(el('small','',t('Annonce d’exemple : aucun vendeur à contacter.')));
- else if(tel.length===C.n){const w=el('a','cta',t('Écrire sur WhatsApp'));w.href='https://wa.me/'+C.dial+tel+'?text='+encodeURIComponent(waMsg(a));w.target='_blank';w.rel='noopener';d.append(w,el('div','',t('Téléphone : ')+'+'+C.dial+' '+tel),el('small','',t('Voyez l’article avant de payer. N’envoyez pas d’avance.')))}
+ else if(tel.length===C.n){const w=el('a','cta',t('Écrire sur WhatsApp'));w.href='https://wa.me/'+C.dial+tel+'?text='+encodeURIComponent(waMsg(a));w.target='_blank';w.rel='noopener';const ca=el('a','cta','📞 '+t('Appeler'));ca.href='tel:+'+C.dial+tel;d.append(w,ca,el('div','',t('Téléphone : ')+'+'+C.dial+' '+tel),el('small','',t('Voyez l’article avant de payer. N’envoyez pas d’avance.')))}
  const fav=el('button','',t(favs.includes(a.id)?'Retirer des favoris':'Ajouter aux favoris'));
  fav.onclick=()=>{favs=favs.includes(a.id)?favs.filter(x=>x!==a.id):[...favs,a.id];try{localStorage.setItem('favs',JSON.stringify(favs))}catch(e){}render();show(a)};d.append(fav);
  if(SHIP.includes(a.cat)){const k=el('button','',t(cart.includes(a.id)?'Retirer du panier':'Ajouter au panier'));k.onclick=()=>{cart=cart.includes(a.id)?cart.filter(i=>i!==a.id):[...cart,a.id];save('cart',JSON.stringify(cart));render();show(a)};d.append(k)}
@@ -277,13 +280,20 @@ function show(a){
  const c=el('button','',t('Fermer'));c.onclick=()=>$('#dv').close();d.append(c);if(!$('#dv').open)$('#dv').showModal();
 }
 async function shrink(file){const im=await createImageBitmap(file),k=Math.min(1,480/Math.max(im.width,im.height)),c=el('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.6)}
+let GEO=null;
+const geoStat=m=>{$('#geos').textContent=m};
+const getGeo=()=>new Promise((ok,ko)=>{if(!navigator.geolocation)return ko(new Error('nogeo'));navigator.geolocation.getCurrentPosition(p=>{GEO={lat:+p.coords.latitude.toFixed(3),lng:+p.coords.longitude.toFixed(3)};ok(GEO)},ko,{enableHighAccuracy:true,timeout:15000,maximumAge:60000})});
+async function askGeo(){const b=$('#geob');b.disabled=true;geoStat(t('Localisation en cours…'));try{await getGeo();$('.geo').classList.add('ok');b.textContent='✅ '+t('Localisation activée');geoStat(t('Emplacement enregistré (précision environ 100 m).'));return true}catch(e){$('.geo').classList.remove('ok');geoStat(t('Localisation refusée. Autorisez-la dans les réglages du navigateur, puis réessayez.'));return false}finally{b.disabled=false}}
+$('#geob').onclick=askGeo;
+f.elements.photo.onchange=()=>{$('#prev').replaceChildren(...[...f.elements.photo.files].slice(0,4).map(x=>{const i=el('img');i.src=URL.createObjectURL(x);i.alt='';return i}))};
 f.onsubmit=async e=>{e.preventDefault();const err=$('#err'),v=Object.fromEntries(new FormData(f)),C=CO[country];
  if(telOf(v.tel,C).length!==C.n){err.textContent=L5('Saisissez un numéro à '+C.n+' chiffres ('+C.fr+').','Enter a '+C.n+'-digit number ('+C.en+').','Introduzca un número de '+C.n+' dígitos ('+C.es+').','Введите номер из '+C.n+' цифр ('+C.ru+').','请输入 '+C.n+' 位号码（'+C.zh+'）。','أدخل رقمًا من '+C.n+' أرقام ('+C.ar+').');return}
  if(db&&mine.length>=10){err.textContent=t('Limite de 10 annonces atteinte. Supprimez-en une.');return}
+ if(!GEO&&!(await askGeo())){err.textContent=t('Activez votre localisation pour publier : elle sera affichée dans l’annonce.');return}
  $('#send').disabled=true;
- try{const file=v.photo;delete v.photo;const a={...v,country,price:+v.price,id:Date.now()+'-'+Math.random().toString(36).slice(2,7),t:Date.now(),img:file&&file.size?await shrink(file):''};
+ try{const files=new FormData(f).getAll('photo').filter(x=>x&&x.size).slice(0,4);delete v.photo;const imgs=[];for(const x of files)imgs.push(await shrink(x));const a={...v,country,price:+v.price,id:Date.now()+'-'+Math.random().toString(36).slice(2,7),t:Date.now(),img:imgs[0]||'',more:imgs.slice(1),lat:GEO.lat,lng:GEO.lng};
   if(db){const items=[...mine,a];await db.doc('ads/'+me).set({items});mine=items;shared=[{...a,own:true},...shared.filter(m=>m.id!==a.id)]}else local.push({...a,own:true});
-  f.reset();err.textContent='';$('#df').close();cat='Tout';render()}
+  f.reset();GEO=null;$('#prev').replaceChildren();$('.geo').classList.remove('ok');$('#geob').textContent='📍 '+t('Activer ma localisation');geoStat(t('Obligatoire : l’annonce affichera l’emplacement du produit.'));err.textContent='';$('#df').close();cat='Tout';render()}
  catch(x){err.textContent=t('L’annonce n’a pas été publiée. Vérifiez la photo ou vos droits d’accès, puis réessayez.')}
  $('#send').disabled=false};
 const opt=(s,list)=>list.forEach(x=>s.add(new Option(x,x)));
@@ -393,9 +403,17 @@ const ICO={
  whatsapp:'<path fill="#25D366" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>',
  sms:'<path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/>'};
 function withIco(b,name,text){b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="flex:none">'+ICO[name]+'</svg><span>'+text.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</span>';b.style.cssText='display:flex;align-items:center;justify-content:center;gap:10px';return b}
+let uname='',uemail='';
+const nameOf=u=>{const m=(u&&u.user_metadata)||{};return String(m.name||m.full_name||m.user_name||'').trim().slice(0,30)};
+const setProf=()=>{$('#prof').textContent=uid?(uname||t('Mon compte')):t('Connexion')};
+function askName(){const ni=el('input');ni.maxLength=30;ni.placeholder=t('Nom d’utilisateur');ni.setAttribute('aria-label',ni.placeholder);const mm=el('small');mm.setAttribute('role','alert');const sv=el('button','cta',t('Enregistrer le nom'));sv.dataset.quiet='1';sv.onclick=async()=>{const v=ni.value.trim();if(v.length<2){mm.textContent=t('Nom trop court.');return}const r=await sb.auth.updateUser({data:{name:v}});if(r.error){mm.textContent=t('Échec : ')+r.error.message;return}uname=v;setProf();$('#dx').close()};panel(t('Choisissez votre nom d’utilisateur'),el('div','',t('Ce nom sera affiché sur votre compte. Deux personnes peuvent avoir le même nom : votre adresse e-mail ou votre numéro vous identifie.')),ni,sv,mm)}
 function account(){
  if(!sb)return panel(t('Comptes non configurés'),el('div','',t('Ajoutez l’adresse et la clé publique Supabase dans le fichier.')));
- if(uid){const o=el('button','',t('Se déconnecter'));o.onclick=async()=>{await sb.auth.signOut();location.reload()};return panel(t('Mon compte'),o)}
+ if(uid){const o=el('button','',t('Se déconnecter'));o.onclick=async()=>{await sb.auth.signOut();location.reload()};
+  const ni=el('input');ni.maxLength=30;ni.value=uname;ni.placeholder=t('Nom d’utilisateur');ni.setAttribute('aria-label',ni.placeholder);
+  const sv=el('button','cta',t('Enregistrer le nom')),mm=el('small');mm.setAttribute('role','alert');sv.dataset.quiet='1';
+  sv.onclick=async()=>{const v=ni.value.trim();if(v.length<2){mm.textContent=t('Nom trop court.');return}const r=await sb.auth.updateUser({data:{name:v}});if(r.error)mm.textContent=t('Échec : ')+r.error.message;else{uname=v;setProf();mm.textContent=t('Nom enregistré.')}};
+  return panel(t('Mon compte'),el('strong','',uname),el('small','',uemail),ni,sv,mm,o)}
  const C=CO[country],msg=el('small'),sec=x=>el('strong','',t(x));msg.setAttribute('role','alert');
  const fail=e=>{msg.textContent=t('Échec : ')+e.message};
  /* 1. Numéro de téléphone, selon le pays choisi sur la page d’accueil */
@@ -415,17 +433,18 @@ function account(){
  const soc=[['google','Google']].map(([p,n])=>{const b=withIco(el('button'),p,t('Continuer avec ')+n);
   b.onclick=async()=>{const r=await sb.auth.signInWithOAuth({provider:p,options:{redirectTo:location.origin+location.pathname}});if(r.error)fail(r.error)};return b});
  /* 3. Adresse e-mail et mot de passe */
+ const nm=el('input');nm.maxLength=30;nm.autocomplete='nickname';nm.placeholder=t('Nom d’utilisateur (pour créer un compte)');nm.setAttribute('aria-label',t('Nom d’utilisateur'));
  const m=el('input'),p=el('input');m.type='email';m.placeholder=t('Adresse e-mail');p.type='password';p.placeholder=t('Mot de passe (8 caractères minimum)');
  m.setAttribute('aria-label','E-mail');p.setAttribute('aria-label',t('Mot de passe'));
- const go=(label,signup)=>{const b=el('button',signup?'':'cta',label);b.onclick=async()=>{if(signup&&p.value.length<8){msg.textContent=t('Mot de passe trop court.');return}
-  const c={email:m.value.trim(),password:p.value},r=signup?await sb.auth.signUp(c):await sb.auth.signInWithPassword(c);
+ const go=(label,signup)=>{const b=el('button',signup?'':'cta',label);b.onclick=async()=>{if(signup&&nm.value.trim().length<2){msg.textContent=t('Nom trop court.');return}if(signup&&p.value.length<8){msg.textContent=t('Mot de passe trop court.');return}
+  const c={email:m.value.trim(),password:p.value},r=signup?await sb.auth.signUp({...c,options:{data:{name:nm.value.trim()}}}):await sb.auth.signInWithPassword(c);
   if(r.error)fail(r.error);else if(r.data.session)location.reload();else msg.textContent=t('Consultez votre e-mail pour confirmer le compte.')};return b};
- panel(t('Connexion et inscription'),...soc,sec('Ou avec une adresse e-mail'),m,p,go(t('Se connecter'),false),go(t('Créer un compte'),true),msg);
+ panel(t('Connexion et inscription'),...soc,sec('Ou avec une adresse e-mail'),nm,m,p,go(t('Se connecter'),false),go(t('Créer un compte'),true),msg);
 }
 $('#prof').onclick=account;
 $('#new').onclick=()=>uid?$('#df').showModal():account();
-session.then(()=>{$('#prof').textContent=t(uid?'Mon compte':'Connexion')});
-const r0=render;render=()=>{r0();$('#prof').textContent=t(uid?'Mon compte':'Connexion')};
+session.then(async()=>{if(uid&&sb){try{const{data}=await sb.auth.getSession(),u=data.session&&data.session.user;uname=nameOf(u);uemail=(u&&u.email)||(u&&u.phone?'+'+u.phone:'')}catch(e){}}setProf();if(uid&&!uname)askName()});
+const r0=render;render=()=>{r0();setProf()};
 </script>
 <script>
 /* VIDEO IA : dans l’application mobile, Google Flow s’ouvre dans le navigateur intégré (bouton retour/Terminé) ; sur le web, dans un nouvel onglet */
@@ -466,8 +485,8 @@ if(tok.length<32){tok=[...crypto.getRandomValues(new Uint8Array(32))].map(b=>b.t
 const hb=$('#help'),bd=el('span','hbadge');bd.hidden=true;hb.append(bd);
 const setBadge=n=>{bd.textContent=n>99?'99+':n;bd.hidden=!n;n?hb.setAttribute('aria-label',t('Aide')+', '+n+' '+t('nouveau(x) message(s)')):hb.removeAttribute('aria-label')};
 const rpc=async(fn,a)=>{if(!sb)throw new Error('off');const r=await sb.rpc(fn,a);if(r.error)throw r.error;return r.data};
-const mail=(subject,f)=>{try{fetch('https://formsubmit.co/ajax/'+NOTIFY_TO,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',Accept:'application/json'},
- body:JSON.stringify({_subject:subject,_template:'table',_captcha:'false',page:location.href,date:new Date().toLocaleString('fr-FR'),pays:country,langue:lang,...f})}).catch(()=>{})}catch(e){}};
+const mail=async(subject,f)=>{try{const r=await fetch('https://formsubmit.co/ajax/'+NOTIFY_TO,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',Accept:'application/json'},
+ body:JSON.stringify({_subject:subject,_template:'table',_captcha:'false',page:location.href,date:new Date().toLocaleString('fr-FR'),pays:country,langue:lang,...f})});const j=await r.json().catch(()=>({}));return r.ok&&String(j.success)!=='false'}catch(e){return false}};
 const bub=(m,adm)=>{const me=adm?m.sender==='admin':m.sender==='user',d=el('div','hmsg '+(me?'me':'ot'));d.append(el('div','',m.body),el('small','',(!adm&&m.sender==='admin'?'KOFAMIL · ':'')+D(m.at||m.created_at)));return d};
 const FAQ=()=>[el('strong','',t('Questions fréquentes')),...['Publier : touchez « Publier une annonce » et remplissez le formulaire.','Acheter : voyez l’article en personne, dans un lieu public, avant de payer.','Arnaques : n’envoyez jamais d’avance ni de code reçu par SMS ou mobile money.','Supprimer : ouvrez votre annonce depuis « Mes annonces ».'].map(s=>el('div','',t(s)))];
 const leave=()=>{const b=$('#box').lastElementChild;if(b&&b.tagName==='BUTTON')b.textContent=t('Retour au site')};
@@ -488,8 +507,8 @@ async function userHelp(silent){
  if(silent&&s===sig)return;sig=s;
  const keep=silent&&$('#hq')?$('#hq').value:'',nodes=[];
  if(!d){const F=mkForm('Écrivez votre demande ici…',true);F.q.value=keep;
-  F.f2.onsubmit=e=>{e.preventDefault();const v=F.q.value.trim();if(!v)return;mail('KOFAMIL Aide : nouvelle demande',{message:v,contact:F.ci?F.ci.value.trim():'',compte_connecte:uid?'oui':'non'});F.f2.replaceChildren(el('div','',t('Merci ! Votre message a été envoyé à l’équipe KOFAMIL.')))};
-  nodes.push(el('div','',t('Écrivez-nous : votre message sera transmis à l’équipe KOFAMIL.')),F.f2,...FAQ())}
+  F.f2.onsubmit=async e=>{e.preventDefault();const v=F.q.value.trim();if(!v)return;F.go.disabled=true;F.err.textContent='';const ok=await mail('KOFAMIL Aide : nouvelle demande',{message:v,contact:F.ci?F.ci.value.trim():'',compte_connecte:uid?'oui':'non'});if(ok)F.f2.replaceChildren(el('div','',t('Merci ! Votre message a été envoyé à l’équipe KOFAMIL.')));else{F.go.disabled=false;F.err.textContent=t('Message non envoyé. Réessayez, ou écrivez-nous sur WhatsApp : +225 07 08 70 21 03.')}};
+  nodes.push(el('div','',t('Écrivez-nous : votre message sera transmis à l’équipe KOFAMIL.')),F.f2,F.err,...FAQ())}
  else{
   if(th){const l=el('div','hlist');msgs.forEach(m=>l.append(bub(m,false)));nodes.push(l);
    if(open&&msgs.length&&msgs[msgs.length-1].sender==='user')nodes.push(el('small','',t('Nous avons bien reçu votre demande. La réponse s’affichera ici, et le nombre de messages apparaîtra à côté du bouton Aide.')));
@@ -606,8 +625,12 @@ Object.assign(EN,{'Messages':'Messages','Vendeur':'Seller','Acheteur':'Buyer','�
  'Connectez-vous pour envoyer un message.':'Sign in to send a message.'});
 (()=>{
 const D2=s=>new Date(s).toLocaleString(LOC[lang],{dateStyle:'short',timeStyle:'short'});
+let AC=null,prevN=null;const cn={};
+const unlock=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}};
+['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,unlock,{passive:true}));
+const ding=()=>{try{if(navigator.vibrate)navigator.vibrate([180,80,180]);unlock();if(!AC)return;const n=AC.currentTime;[880,1320].forEach((q,i)=>{const o=AC.createOscillator(),g=AC.createGain(),s0=n+i*.18;o.type='sine';o.frequency.value=q;g.gain.setValueAtTime(.0001,s0);g.gain.exponentialRampToValueAtTime(.35,s0+.02);g.gain.exponentialRampToValueAtTime(.0001,s0+.6);o.connect(g);g.connect(AC.destination);o.start(s0);o.stop(s0+.65)})}catch(e){}};
 const btn=$('#msgb'),bd=el('span','hbadge');bd.hidden=true;btn.append(bd);
-const setB=n=>{bd.textContent=n>99?'99+':n;bd.hidden=!n;n?btn.setAttribute('aria-label','Messages, '+n):btn.setAttribute('aria-label','Messages')};
+const setB=n=>{if(prevN!==null&&n>prevN)ding();prevN=n;bd.textContent=n>99?'99+':n;bd.hidden=!n;n?btn.setAttribute('aria-label','Messages, '+n):btn.setAttribute('aria-label','Messages')};
 const rpc=async(fn,a)=>{await session;if(!sb)throw new Error('off');const r=await sb.rpc(fn,a);if(r.error)throw r.error;return r.data};
 const badge=async()=>{try{await session;if(!sb||!uid)return;setB(+(await rpc('dm_unread'))||0)}catch(e){}};
 let timer=null,view=null,sig='';
@@ -634,6 +657,7 @@ async function chat(id,silent){
  try{const r=await sb.from('dm_threads').select(COLS).eq('id',id).single();if(r.error)throw r.error;th=r.data}
  catch(e){if(!silent)panel(t('Messages'),el('div','',t('Messagerie indisponible pour le moment.')));return}
  th.dm_messages.sort((x,y)=>x.id-y.id);
+ {const lm=th.dm_messages[th.dm_messages.length-1];if(silent&&cn[id]!=null&&th.dm_messages.length>cn[id]&&lm&&lm.sender!==uid)ding();cn[id]=th.dm_messages.length}
  const s='c'+id+':'+th.dm_messages.length;if(silent&&s===sig)return;sig=s;
  try{await rpc('dm_read',{p_thread:id});badge()}catch(e){}
  const keep=silent&&$('#dmq')?$('#dmq').value:'';
@@ -644,7 +668,8 @@ async function chat(id,silent){
  f2.onsubmit=async e=>{e.preventDefault();const v=q.value.trim();if(!v)return;go.disabled=true;err.textContent='';
   try{await rpc('dm_send',{p_thread:id,p_body:v});sig='';await chat(id)}
   catch(x){err.textContent=t(/trop/i.test(String(x&&x.message))?'Trop de messages, patientez un peu.':'Message non envoyé, réessayez.');go.disabled=false}};
- panel(who(th)+(th.ad_title?' · '+th.ad_title:''),back,l,f2,err,el('small','',t('Voyez l’article avant de payer. N’envoyez pas d’avance.')));
+ let callb=null;if(th.a===uid&&!th.a_admin){const ad=all().find(x=>String(x.id)===String(th.ad_id)),C=ad&&(CO[ad.country||'ci']||CO.ci),tl=ad&&telOf(ad.tel,C);if(tl&&tl.length===C.n){callb=el('a','cta','📞 '+t('Appeler'));callb.href='tel:+'+C.dial+tl}}
+ panel(who(th)+(th.ad_title?' · '+th.ad_title:''),back,...(callb?[callb]:[]),l,f2,err,el('small','',t('Voyez l’article avant de payer. N’envoyez pas d’avance.')));
  const lst=$('#box .hlist');if(lst)lst.scrollTop=lst.scrollHeight;startTimer()}
 btn.onclick=async()=>{await session;if(!sb||!uid)return account();sig='';inbox()};
 /* bouton « Écrire au vendeur » en bas de chaque annonce publiée par un autre utilisateur */
@@ -656,7 +681,7 @@ show=function(a){show0(a);
   try{const id=await rpc('dm_open',{p_ad:String(a.id),p_title:a.title,p_other:a.owner});$('#dv').close();sig='';await chat(id)}
   catch(e){console.error('dm_open',e);const tm=/trop/i.test(String(e&&e.message));b.textContent=t(tm?'Trop de messages, patientez un peu.':'Message non envoyé, réessayez.');const o=d.querySelector('.dmerr');if(o)o.remove();if(!tm){const sm=el('small','dmerr',('Détail : '+((e&&e.code)||'')+' '+((e&&e.message)||'')).slice(0,170));b.after(sm)}}};
  d.insertBefore(b,last)};
-session.then(badge);setInterval(()=>{if(!document.hidden&&!view)badge()},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!view)badge()});
+session.then(badge);setInterval(()=>{if(!document.hidden&&!view)badge()},15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!view)badge()});
 })();
 </script>
 <div id="google_translate_element" aria-hidden="true"></div>
