@@ -301,10 +301,24 @@ button:not(:disabled):active,a.cta:active,summary:active{transform:translateY(3p
 dialog,dialog *,#cats{scrollbar-width:none!important}
 dialog::-webkit-scrollbar,dialog *::-webkit-scrollbar,#cats::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
 </style>
+<style>
+.brand,#pin .pr{display:flex;flex-wrap:nowrap;align-items:center;gap:8px}
+#pin .pr #ctry{flex:none}#pin .pr h1{margin:0;min-width:0}#pin .pr h1 canvas{max-width:100%;height:auto}
+/* téléphone : les options de la barre du bas ne sont pas répétées ailleurs */
+@media(max-width:600px){#new,#msgb,#prof,#cartb{display:none!important}}
+</style>
+<style>#favb{display:none!important}</style>
+<style>
+#pin .pr #vid,#pin .pr #langb{flex:none;margin:0;min-height:36px;padding:4px 9px;font-size:12px;font-weight:700;border-radius:999px;background:#06291b;color:#fff;border:1.5px solid #2ee58a77;white-space:nowrap}
+#pin .pr #vid{color:#ffd21f;border-color:#ffd21f}
+#pin .pr{gap:5px}
+@media(max-width:400px){#pin .pr h1 canvas{max-width:110px}}
+</style>
+<style>select optgroup,select option{background:#06170f;color:#fff}</style>
 </head><body>
 <div id="pin"></div>
 <header><div class="w"><div class="top"><div class="brand"><button id="ctry" aria-label="Pays"></button><h1 aria-label="KOFAMIL, petites annonces"><canvas id="logo" role="img" aria-label="KOFAMIL petites annonces"></canvas></h1></div><div class="slogan"><b>Achetez • Vendez • Échangez</b><b>en toute confiance !</b></div><div class="acts"><button id="catl">Faire un don</button><button class="cta" id="new">Publier une annonce</button><button id="inst" hidden>Installer l’application</button></div></div>
-<div class="util"><button class="chip" id="jobs">Carrière chez <b translate="no">KOFAMIL</b></button><button class="chip" id="biz">Entreprises ▾</button><button class="chip" id="vid" title="Google Flow"><span aria-hidden="true">🎬</span> VIDEO IA</button><span class="sp"></span><button class="ic" id="msgb" aria-label="Messages">✉️</button><button class="ic" id="cartb">🛒</button><button class="ic" id="help">Aide</button><button class="ic" id="prof">Connexion</button><button class="ic" id="langb" aria-label="Langue">🌐 FR ▾</button><button id="favb" aria-label="Favoris" hidden>♡</button></div>
+<div class="util"><button class="chip" id="jobs">Carrière chez <b translate="no">KOFAMIL</b></button><button class="chip" id="biz">Entreprises ▾</button><button class="chip" id="vid" title="Google Flow"><span aria-hidden="true">🎬</span> VIDEO IA</button><span class="sp"></span><button class="ic" id="msgb" aria-label="Messages">✉️</button><button class="ic" id="cartb">🛒</button><button class="ic" id="help">Aide</button><button class="ic" id="prof">Connexion</button><button class="ic" id="langb" aria-label="Langue">🌐 FR ▾</button><button id="favb" aria-label="Corbeille" hidden>♡</button></div>
 <div class="search"><input id="q" type="search" placeholder="Que cherchez-vous ?" aria-label="Recherche">
 <select id="city" aria-label="Ville"></select>
 <input id="max" type="number" min="0" placeholder="Prix max (FCFA)" aria-label="Prix maximum">
@@ -342,6 +356,7 @@ const $=s=>document.querySelector(s),f=$('#f');
 const save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
 // Pays (tous utilisent le franc CFA) : indicatif, nombre de chiffres du numéro local, villes
+const VILLES={"Abidjan": ["Abidjan", "Abobo", "Adjamé", "Attécoubé", "Cocody", "Koumassi", "Marcory", "Plateau", "Port-Bouët", "Treichville", "Yopougon", "Anyama", "Bingerville", "Songon"], "Yamoussoukro": ["Yamoussoukro", "Attiégouakro", "Toumodi", "Didiévi", "Djékanou", "Tiébissou"], "Bouaké": ["Bouaké", "Béoumi", "Botro", "Sakassou", "Brobo", "Djébonoua"], "Katiola": ["Katiola", "Dabakala", "Niakaramandougou", "Tafiré"], "Korhogo": ["Korhogo", "Sinématiali", "Dikodougou", "M’Bengué", "Napié"], "Ferkessédougou": ["Ferkessédougou", "Ouangolodougou", "Kong"], "Boundiali": ["Boundiali", "Tengréla", "Kouto"], "Odienné": ["Odienné", "Madinani", "Samatiguila", "Minignan", "Kaniasso", "Gbéléban", "Séguélon"], "Séguéla": ["Séguéla", "Mankono", "Kani", "Dianra", "Kounahiri"], "Touba": ["Touba", "Koro", "Ouaninou", "Borotou"], "Man": ["Man", "Danané", "Biankouma", "Zouan-Hounien", "Sipilou", "Logoualé"], "Guiglo": ["Guiglo", "Duékoué", "Bangolo", "Bloléquin", "Toulépleu", "Taï", "Kouibly", "Facobly"], "Daloa": ["Daloa", "Issia", "Vavoua", "Zoukougbeu"], "Bouaflé": ["Bouaflé", "Sinfra", "Zuénoula", "Gohitafla"], "Gagnoa": ["Gagnoa", "Oumé", "Guibéroua", "Ouragahio"], "Divo": ["Divo", "Lakota", "Guitry", "Hiré"], "San-Pédro": ["San-Pédro", "Grand-Béréby", "Tabou", "Grabo"], "Soubré": ["Soubré", "Méagui", "Buyo", "Guéyo"], "Sassandra": ["Sassandra", "Fresco"], "Grand-Bassam": ["Grand-Bassam", "Bonoua", "Aboisso", "Adiaké", "Ayamé", "Tiapoum", "Assinie"], "Dabou": ["Dabou", "Jacqueville", "Grand-Lahou", "Sikensi"], "Agboville": ["Agboville", "Tiassalé", "N’Douci", "Taabo", "Azaguié"], "Adzopé": ["Adzopé", "Akoupé", "Alépé", "Yakassé-Attobrou"], "Dimbokro": ["Dimbokro", "Bocanda", "Bongouanou", "Daoukro", "M’Bahiakro", "Prikro", "Arrah", "M’Batto", "Kouassi-Kouassikro"], "Abengourou": ["Abengourou", "Agnibilékrou", "Bettié"], "Bondoukou": ["Bondoukou", "Tanda", "Bouna", "Nassian", "Doropo", "Téhini", "Transua", "Koun-Fao", "Sandégué"]};
 const CO={
  ci:{fr:'Côte d’Ivoire',en:'Côte d’Ivoire',in:'en Côte d’Ivoire',all:'Toute la Côte d’Ivoire',dial:'225',n:10,cities:['Abidjan','Bouaké','Yamoussoukro','Daloa','San-Pédro','Korhogo','Man','Gagnoa','Abengourou','Grand-Bassam']},
  sn:{fr:'Sénégal',en:'Senegal',in:'au Sénégal',all:'Tout le Sénégal',dial:'221',n:9,cities:['Dakar','Thiès','Touba','Saint-Louis','Kaolack','Ziguinchor','Mbour','Rufisque']},
@@ -415,7 +430,7 @@ let cart=[],name='';try{cart=JSON.parse(localStorage.getItem('cart'))||[];name=l
 const DEMO0=[['1','Toyota Corolla 2012','Véhicules',0,4500000,'Essence, boîte manuelle, visite technique à jour.'],['2','Studio à louer','Immobilier',0,90000,'Loyer mensuel. Eau et électricité à part.'],['3','Smartphone 128 Go','Téléphones',1,75000,'Bon état, avec chargeur.'],['4','Canapé 5 places','Maison',2,150000,'Tissu, peu utilisé.'],['5','Plombier disponible','Services',4,5000,'Dépannage à domicile, prix de départ.'],['6','Sacs d’engrais','Agriculture',5,18000,'Prix par sac.']];
 const demo=()=>{const C=CO[country];return DEMO0.map(([n,title,cat,ci,price,desc])=>({id:country==='ci'?n:country+'-'+n,title:t(title),cat,city:C.cities[ci%C.cities.length],price:cv(price,country),desc:t(desc),demo:true,t:0,country}))};
 let db=null,me=null,mine=[],shared=[],local=[],cat='Tout',favs=[];
-try{favs=JSON.parse(localStorage.getItem('favs'))||[]}catch(e){}
+try{localStorage.removeItem('trash')}catch(e){}
 // Monnaie : FCFA en Afrique, euro en Europe, dollar en Amérique, en Asie et ailleurs
 const AFR=new Set('dz ao bj bw bf bi cv cm cf td km cg cd ci dj eg gq er sz et ga gm gh gn gw ke ls lr ly mg mw ml mr mu ma mz na ne ng rw st sn sc sl so za ss sd tz tg tn ug zm zw'.split(' '));
 const EUR=new Set('al ad at by be ba bg hr cy cz dk ee fi fr de gr hu is ie it xk lv li lt lu mt md mc me nl mk no pl pt ro ru sm rs sk si es se ch ua gb va'.split(' '));
@@ -428,13 +443,13 @@ const photo=a=>{const d=el('div','ph');if(String(a.img).startsWith('data:image/j
 const gallery=a=>{const list=[a.img,...(a.more||[])].filter(x=>String(x).startsWith('data:image/jpeg'));if(list.length<2)return photo(a);const w=el('div','gal0'),main=photo({...a,img:list[0]}),row=el('div','gal');list.forEach((u,i)=>{const im=el('img','t'+(i?'':' on'));im.src=u;im.alt=a.title+' '+(i+1);im.onclick=()=>{main.querySelector('img').src=u;row.querySelectorAll('img').forEach(x=>x.classList.toggle('on',x===im))};row.append(im)});w.append(main,row);return w};
 const all=()=>[...shared,...local,...demo()];
 function render(){
- $('#cats').replaceChildren(...['Tout','Favoris','Mes annonces',...Object.keys(CATS)].map(c=>{const b=el('button','',(CATS[c]?CATS[c]+' ':'')+t(c));b.setAttribute('aria-pressed',c===cat);b.onclick=()=>{cat=c;render()};return b}));
+ $('#cats').replaceChildren(...['Tout','Mes annonces',...Object.keys(CATS)].map(c=>{const b=el('button','',(CATS[c]?CATS[c]+' ':'')+t(c));if(c==='Corbeille'){b.textContent='🗑️ '+b.textContent;b.dataset.c='bin'}b.setAttribute('aria-pressed',c===cat);b.onclick=()=>{cat=c;render()};return b}));
  const q=$('#q').value.toLowerCase(),city=$('#city').value,max=+$('#max').value||Infinity,s=$('#sort').value;
  $('#tiles').hidden=cat!=='Tout';
  const tile=c=>{const b=el('button','',t(c));b.append(el('span','',CATS[c]));b.style.setProperty('--c',['#ff4d4d','#19e6b0','#ff5c8a','#6c7bff','#c7e62e','#20d5e6','#ff8a3d','#19d3c5','#ffb020','#5ee62e','#ffc21a','#8be04e'][Object.keys(CATS).indexOf(c)%12]);b.onclick=()=>{cat=c;render()};return b};
  $('#tiles').replaceChildren(...Object.keys(CATS).filter(c=>!BIZ.includes(c)).map(tile),el('h2','',t('Tout pour les entreprises')),...BIZ.map(tile));
- $('#cartb').textContent='🛒 '+cart.length;$('#cartb').setAttribute('aria-label',t('Panier')+', '+cart.length+' '+t('article(s)'));$('#favb').textContent='♡ '+favs.length;$('#prof').textContent=name||'Mon profil';
- const list=all().filter(a=>(a.country||'ci')===country&&(cat==='Tout'||(cat==='Favoris'?favs.includes(a.id):cat==='Mes annonces'?a.own:a.cat===cat))&&(!city||a.city===city)&&a.price<=max&&(a.title+' '+a.desc).toLowerCase().includes(q))
+ $('#cartb').textContent='🛒 '+cart.length;$('#cartb').setAttribute('aria-label',t('Panier')+', '+cart.length+' '+t('article(s)'));$('#favb').textContent='🗑️ '+favs.length;$('#prof').textContent=name||'Mon profil';
+ const list=all().filter(a=>(a.country||'ci')===country&&(cat==='Corbeille'?favs.includes(a.id):!favs.includes(a.id)&&(cat==='Tout'||(cat==='Mes annonces'?a.own:a.cat===cat)))&&(!city||a.city===city)&&a.price<=max&&(a.title+' '+a.desc).toLowerCase().includes(q))
  .sort((a,b)=>s==='up'?a.price-b.price:s==='down'?b.price-a.price:b.t-a.t);
  $('#grid').replaceChildren(...list.map(a=>{const b=el('button','card');b.append(photo(a),el('span','price',money(a.price,a.country)),el('strong','',a.title),el('small','',a.city+(SHIP.includes(a.cat)?t(', 🚚 livraison (démo)'):'')+(a.demo?t(', annonce d’exemple'):'')));b.onclick=()=>show(a);return b}));
  $('#status').textContent=list.length?list.length+t(' annonce(s)'):t('Aucune annonce ici. Changez les filtres ou publiez la première.');
@@ -447,8 +462,8 @@ function show(a){
  const C=CO[a.country]||CO.ci,tel=telOf(a.tel,C);
  if(a.demo)d.append(el('small','',t('Annonce d’exemple : aucun vendeur à contacter.')));
  else if(tel.length===C.n){const w=el('a','cta',t('Écrire sur WhatsApp'));w.href='https://wa.me/'+C.dial+tel+'?text='+encodeURIComponent(waMsg(a));w.target='_blank';w.rel='noopener';const ca=el('a','cta','📞 '+t('Appeler'));ca.href='tel:+'+C.dial+tel;d.append(w,ca,el('div','',t('Téléphone : ')+'+'+C.dial+' '+tel),el('small','',t('Voyez l’article avant de payer. N’envoyez pas d’avance.')))}
- const fav=el('button','',t(favs.includes(a.id)?'Retirer des favoris':'Ajouter aux favoris'));
- fav.onclick=()=>{favs=favs.includes(a.id)?favs.filter(x=>x!==a.id):[...favs,a.id];try{localStorage.setItem('favs',JSON.stringify(favs))}catch(e){}render();show(a)};d.append(fav);
+ const fav=el('button','',favs.includes(a.id)?'Restaurer de la corbeille':'Mettre à la corbeille');
+ fav.hidden=true;fav.onclick=()=>{favs=favs.includes(a.id)?favs.filter(x=>x!==a.id):[...favs,a.id];try{localStorage.setItem('trash',JSON.stringify(favs))}catch(e){}render();show(a)};d.append(fav);
  {const k=el('button','cta',t(cart.includes(a.id)?'Retirer du panier':'Ajouter au panier'));k.onclick=()=>{cart=cart.includes(a.id)?cart.filter(i=>i!==a.id):[...cart,a.id];save('cart',JSON.stringify(cart));render();show(a)};d.append(k)}
  if(a.own){const x=el('button','',t('Supprimer mon annonce'));x.onclick=async()=>{if(x.dataset.ok!=='1'){x.dataset.ok='1';x.textContent=t('Confirmer la suppression');return}
   try{if(db){const items=mine.filter(m=>m.id!==a.id);await db.doc('ads/'+me).set({items});mine=items;shared=shared.filter(m=>m.id!==a.id)}else local=local.filter(m=>m.id!==a.id);$('#dv').close();render()}catch(e){x.textContent=t('Suppression impossible, réessayez')}};d.append(x)}
@@ -513,8 +528,8 @@ LOGO.onload=paintLogo;LOGO.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAL
 function applyCountry(){
  const C=CO[country],b=$('#ctry');b.innerHTML=flag(country)+'<span aria-hidden="true">▾</span>';b.setAttribute('aria-label',t('Pays')+' : '+(C[lang]||C.en)+'. '+t('Changer de pays'));b.title=C[lang]||C.en;
  document.title=L5('KOFAMIL, petites annonces '+C.in,'KOFAMIL, classifieds in '+C.en,'KOFAMIL, anuncios clasificados en '+C.es,'KOFAMIL, объявления: '+C.ru,'KOFAMIL，'+C.zh+'分类广告','KOFAMIL، إعلانات مبوبة في '+C.ar);
- const cs=$('#city'),v=cs.value;cs.replaceChildren(new Option(L5(C.all,'All of '+C.en,'Todo el país ('+C.es+')','Вся страна ('+C.ru+')','全国（'+C.zh+'）','كل '+C.ar),''));opt(cs,C.cities);cs.value=C.cities.includes(v)?v:'';
- f.elements.city.replaceChildren();opt(f.elements.city,C.cities);
+ const cs=$('#city'),v=cs.value;cs.replaceChildren(new Option(L5(C.all,'All of '+C.en,'Todo el país ('+C.es+')','Вся страна ('+C.ru+')','全国（'+C.zh+'）','كل '+C.ar),''));const fill=sel=>{if(country!=='ci')return opt(sel,C.cities);for(const[k,l]of Object.entries(VILLES)){const og=document.createElement('optgroup');og.label=k+' et environs';l.forEach(n=>og.append(new Option(n,n)));sel.append(og)}};fill(cs);cs.value=[...cs.options].some(o=>o.value===v)?v:'';
+ f.elements.city.replaceChildren();fill(f.elements.city);
  f.elements.tel.placeholder=t('Téléphone')+' ('+C.n+' '+L5('chiffres','digits','dígitos','цифр','位','أرقام')+')';
  const cu=CUR(country);$('#max').placeholder=L5('Prix max','Max price','Precio máx.','Макс. цена','最高价格','أقصى سعر')+' ('+cu+')';f.elements.price.placeholder=L5('Prix en ','Price in ','Precio en ','Цена в ','价格（','السعر بـ ')+cu+L5('','','','','）','');
  paintLogo();
@@ -587,7 +602,7 @@ $('#catl').onclick=async()=>{
    const r=await sb.from('site_settings').upsert(rows);msg.textContent=r.error?t('Échec : ')+r.error.message:t('Enregistré ✓');if(!r.error)n.textContent=ta.value||dflt};
   nodes.push(el('strong','',t('Informations du don')),ta,el('small','',t('Image du don (QR code, facultatif)')),fi,sv,msg)}
  panel(t('Faire un don'),...nodes)};
-$('#favb').onclick=()=>{cat='Favoris';render()};
+$('#favb').onclick=()=>{cat='Corbeille';render();$('#grid').scrollIntoView({behavior:'smooth'})};
 $('#jobs').onclick=()=>{const jb=el('div');jb.style.cssText='border:1px solid #8aa196;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px';
  jb.append(el('strong','',t('Manager')),el('small','',t('CDI · Côte d’Ivoire')),el('div','',t('Vous encadrez l’équipe, suivez les objectifs de vente et veillez à la qualité du service rendu aux utilisateurs.')),
  el('strong','',t('Profil recherché')),el('div','','• '+t('Expérience en management d’équipe')),el('div','','• '+t('Sens de l’organisation et du résultat')),el('div','','• '+t('Bonne maîtrise du français')));
@@ -963,10 +978,10 @@ lb.onclick=()=>{
 <script>
 /* Sur téléphone : logo, recherche, messages et panier passent dans la barre épinglée en haut */
 (()=>{const mq=matchMedia('(max-width:600px)'),pin=document.getElementById('pin'),q=document.getElementById('q'),
- N=[document.querySelector('header h1'),q,document.getElementById('msgb'),document.getElementById('cartb')];
+ N=[document.querySelector('header h1'),q,document.getElementById('msgb'),document.getElementById('cartb'),document.getElementById('ctry'),document.getElementById('vid'),document.getElementById('langb')];
 if(!pin||N.some(n=>!n))return;
 const M=N.map(n=>{const c=document.createComment('');n.before(c);return [n,c]}),r=document.createElement('div'),sp=document.createElement('span');r.className='pr';sp.className='pg';
-const place=()=>{if(mq.matches){r.append(N[0],sp,N[2],N[3]);pin.append(r,q)}else{M.forEach(([n,c])=>c.before(n))}};
+const place=()=>{if(mq.matches){r.append(N[4],N[0],sp,N[5],N[6],N[2],N[3]);pin.append(r,q)}else{M.forEach(([n,c])=>c.before(n))}};
 place();mq.addEventListener?mq.addEventListener('change',place):mq.addListener(place)})();
 </script>
 <script>
@@ -995,7 +1010,8 @@ const iv=setInterval(()=>{const a=(typeof shared!=='undefined'?shared:[]).find(x
 const nb=document.createElement('nav');nb.id='bnav';nb.setAttribute('aria-label','Navigation');
 const B=(ic,lb,fn,cls)=>{const b=document.createElement('button');b.type='button';if(cls)b.className=cls;b.dataset.quiet='1';b.innerHTML='<span>'+ic+'</span>'+lb;b.onclick=fn;nb.append(b);return b};
 B('🏠','Accueil',()=>{scrollTo({top:0,behavior:'smooth'})});
-B('♡','Favoris',()=>g('favb').click());
+const pn=B('🛒','Panier',()=>g('cartb').click());
+const cn_=document.createElement('b'),sc=()=>{const n=+(g('cartb').textContent.match(/\d+/)||[0])[0];cn_.textContent=n;cn_.hidden=!n;if(!cn_.parentNode)pn.append(cn_)};new MutationObserver(sc).observe(g('cartb'),{childList:true,subtree:true,characterData:true});sc();
 B('+','Publier',()=>g('new').click(),'plus');
 const mb=B('✉️','Messages',()=>g('msgb').click());
 B('👤','Profil',()=>g('prof').click());
@@ -1056,14 +1072,14 @@ const prev=show;
 show=function(a){const was=dv.open;prev(a);try{style(a)}catch(e){console.error(e)}if(!was)dv.scrollTop=0};
 function style(a){
  const bt=[...d.children].filter(x=>x.tagName==='BUTTON'),by=r=>bt.find(b=>r.test(b.textContent));
- const wa=d.querySelector('a.cta[href^="https://wa.me"]'),ca=d.querySelector('a.cta[href^="tel:"]'),dm=by(/✉️/),fav=by(/favoris/i),cart=by(/panier/i),map=d.querySelector('a[href*="google.com/maps"]'),pr=d.querySelector('.price'),desc=[...d.children].find(x=>x.tagName==='DIV'&&x.textContent===a.desc),close=bt[bt.length-1],ph=d.querySelector('.ph'),row=d.querySelector('.gal');
+ const wa=d.querySelector('a.cta[href^="https://wa.me"]'),ca=d.querySelector('a.cta[href^="tel:"]'),dm=by(/✉️/),fav=by(/corbeille/i),cart=by(/panier/i),map=d.querySelector('a[href*="google.com/maps"]'),pr=d.querySelector('.price'),desc=[...d.children].find(x=>x.tagName==='DIV'&&x.textContent===a.desc),close=bt[bt.length-1],ph=d.querySelector('.ph'),row=d.querySelector('.gal');
  const extra=bt.filter(b=>![dm,fav,cart,close].includes(b)),price=pr?pr.textContent:'';
  const hero=mk('div','hero');hero.append(ph);
  const top=mk('div','hov');top.style.cssText='top:calc(10px + env(safe-area-inset-top,0px));left:10px;right:10px;justify-content:space-between';
  const back=mk('button','pill','←');back.setAttribute('aria-label','Fermer');back.onclick=()=>dv.close();
  const rt=mk('div');rt.style.cssText='display:flex;gap:8px';
  const sh=mk('button','pill','⤴ Partager');sh.onclick=async()=>{const u=location.origin+'/?annonce='+encodeURIComponent(a.id);try{if(navigator.share)await navigator.share({title:a.title,url:u});else{await navigator.clipboard.writeText(u);sh.textContent='Lien copié ✓'}}catch(e){}};
- const fv=mk('button','pill',(fav&&/Retirer/.test(fav.textContent)?'♥':'♡')+' Favoris');fv.onclick=()=>fav&&fav.click();
+ const fv=mk('button','pill',fav&&/Restaurer/.test(fav.textContent)?'↩ Restaurer':'🗑️ Corbeille');fv.textContent='🛒 Panier';fv.onclick=()=>{dv.close();document.getElementById('cartb').click()};
  rt.append(sh,fv);top.append(back,rt);hero.append(top);
  const imgs=row?[...row.querySelectorAll('img.t')]:[];
  if(imgs.length>1){const cnt=mk('div','pill hov','');cnt.style.cssText='top:calc(58px + env(safe-area-inset-top,0px));left:10px;font-size:12px';
