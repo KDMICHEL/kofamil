@@ -227,6 +227,20 @@ header .bar #go{min-width:196px;background:linear-gradient(#2fd83a,#0b8a1c)}#go:
 .faq summary span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.faq[open] summary span{white-space:normal}
 #dx.help #box>button:last-child{position:sticky;bottom:0;flex:none;background:#0b241a;color:#fff;border-radius:12px}#dx.help #box>button:last-child::before{content:"← "}
 </style>
+<style>
+#dx.msg{width:min(600px,96vw);background:#06170f;color:#f1fff7;border:1px solid #2ee58a55;border-radius:18px}
+#dx.msg #box{overflow-x:hidden;scrollbar-width:thin}#dx.msg #box>*{flex:none}#dx.msg #box>strong:first-child{display:none}
+.mhead,.mwho,.mtabs{display:flex;align-items:center;gap:10px}.mhead strong{font-size:24px;margin-right:auto}.mx{width:40px;height:40px;border-radius:50%;border:1px solid #ffffff55;background:none;color:#fff;cursor:pointer}
+.mtabs button{flex:1;min-height:44px;border-radius:10px;border:1px solid #ffffff33;background:#0b241a;color:#fff;font-weight:700}.mtabs button.on{background:#1b4a35;border-color:#2ee58a}.mtabs button:last-child{flex:0 0 48px}
+.mlist{display:flex;flex-direction:column;gap:10px}.mrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px;border-radius:14px;border:1px solid #ffffff2e;background:#0e2a1e;color:#fff;cursor:pointer}.mrow.new{border-color:#3ee08f}
+.mtxt{display:flex;flex-direction:column;min-width:0;margin-right:auto}.mtxt>*{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.mrow small{flex:none;font-size:11px;color:#9fc2b0;align-self:flex-start}
+.ava{flex:none;width:48px;height:48px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:#14916b;color:#fff;font-weight:800;font-size:20px}.ava.big{width:120px;height:120px;align-self:center}.ava[hidden]{display:none}
+.mwho strong{margin-right:auto;min-width:0;overflow-wrap:anywhere}.mwho button{flex:none;background:#0b241a;color:#fff;border:1px solid #ffffff44;border-radius:10px;padding:8px 12px}
+#dx.msg .hlist{max-height:36vh}#dx.msg .hmsg.ot{background:#12281e}#dx.msg .hmsg.me{background:#0d5c46}
+.mwarn{border:1px solid #c98a1a88;background:#3a2a08;color:#ffcf66;border-radius:10px;padding:10px;font-size:14px}
+.mform{display:flex;flex-wrap:wrap;gap:8px;border:1px solid #ffffff44;border-radius:12px;padding:8px;background:#04100b}.mform textarea{width:100%;border:0;background:none;color:#fff;font:inherit;resize:none}
+.mform .msm,.memo button{border:0;background:none;font-size:20px;cursor:pointer}.mform .cta{width:auto;margin-left:auto;background:linear-gradient(#ff9d1f,#ee5a00);color:#fff}.memo{width:100%}.memo[hidden]{display:none}
+</style>
 </head><body>
 <div id="pin"></div>
 <header><div class="w"><div class="top"><div class="brand"><button id="ctry" aria-label="Pays"></button><h1 aria-label="KOFAMIL, petites annonces"><canvas id="logo" role="img" aria-label="KOFAMIL petites annonces"></canvas></h1></div><div class="slogan"><b>Achetez • Vendez • Échangez</b><b>en toute confiance !</b></div><div class="acts"><button id="catl">Faire un don</button><button class="cta" id="new">Publier une annonce</button><button id="inst" hidden>Installer l’application</button></div></div>
@@ -416,7 +430,7 @@ f.onsubmit=async e=>{e.preventDefault();const err=$('#err'),v=Object.fromEntries
  catch(x){err.textContent=t('L’annonce n’a pas été publiée. Vérifiez la photo ou vos droits d’accès, puis réessayez.')}
  $('#send').disabled=false};
 const opt=(s,list)=>list.forEach(x=>s.add(new Option(x,x)));
-function panel(title,...nodes){$('#dx').classList.remove('big','help');const c=el('button','',t('Fermer'));c.onclick=()=>$('#dx').close();$('#box').replaceChildren(el('strong','',title),...nodes,c);if(!$('#dx').open)$('#dx').showModal()}
+function panel(title,...nodes){$('#dx').classList.remove('big','help','msg');const c=el('button','',t('Fermer'));c.onclick=()=>$('#dx').close();$('#box').replaceChildren(el('strong','',title),...nodes,c);if(!$('#dx').open)$('#dx').showModal()}
 // Textes fixes de la page : on garde le français d’origine pour pouvoir changer de langue
 const STAT=[],tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
 for(let n;(n=tw.nextNode());){const k=n.nodeValue.trim();if(EN[k])STAT.push([n,n.nodeValue,k])}
@@ -778,39 +792,62 @@ $('#dx').addEventListener('close',()=>{clearInterval(timer);view=null;sig=''});
 const startTimer=()=>{clearInterval(timer);timer=setInterval(()=>{if(document.hidden||!view)return;view.t==='list'?inbox(true):chat(view.id,true)},15000)};
 const who=th=>th.a_admin&&th.a!==uid?'KOFAMIL':th.a===uid?t('Vendeur'):t('Acheteur');
 const COLS='id,ad_title,a,b,a_admin,updated_at,dm_messages(id,sender,body,created_at,read_at)';
+const PH={};let tab='in';
+async function photos(ids){const need=[...new Set(ids)].filter(x=>x&&!(x in PH));if(!need.length)return;try{const r=await sb.from('profiles').select('id,avatar').in('id',need);if(r.error)return;need.forEach(x=>PH[x]='');r.data.forEach(p=>PH[p.id]=p.avatar||'')}catch(e){}}
+const other=th=>th.a===uid?th.b:th.a;
+const ava=(id,name)=>{if(PH[id]){const im=el('img','ava');im.src=PH[id];im.alt='';return im}return el('span','ava',(name||'?').charAt(0).toUpperCase())};
+const label=th=>who(th)+(th.ad_title?' · '+th.ad_title:'');
+const head=title=>{const h=el('div','mhead'),x=el('button','mx','✕');x.type='button';x.setAttribute('aria-label',t('Fermer'));x.onclick=()=>$('#dx').close();h.append(el('strong','',title),x);return h};
+const show_=(...n)=>{panel('',...n);$('#dx').classList.add('msg')};
 async function inbox(silent){
  view={t:'list'};let rows;
  try{const r=await sb.from('dm_threads').select(COLS).order('updated_at',{ascending:false}).limit(50);if(r.error)throw r.error;rows=r.data}
- catch(e){if(!silent)panel(t('Messages'),el('div','',t('Messagerie indisponible pour le moment.')));return}
+ catch(e){if(!silent)show_(head(t('Messages')),el('div','',t('Messagerie indisponible pour le moment.')));return}
  rows.forEach(r=>r.dm_messages.sort((x,y)=>x.id-y.id));
  const unread=r=>r.dm_messages.filter(m=>m.sender!==uid&&!m.read_at).length;
  setB(rows.reduce((n,r)=>n+unread(r),0));
  const s='l:'+rows.map(r=>r.id+':'+r.dm_messages.length+':'+unread(r)).join(',');if(silent&&s===sig)return;sig=s;
- const nodes=[];
- if(!rows.length)nodes.push(el('div','',t('Aucun message pour le moment. Ouvrez une annonce et touchez « Écrire au vendeur ».')));
- rows.forEach(r=>{const last=r.dm_messages[r.dm_messages.length-1],u=unread(r),b=el('button','hitem'+(u?' new':''));b.dataset.quiet='1';
-  b.append(el('strong','',(u?'● ':'')+who(r)+(r.ad_title?' · '+r.ad_title:'')),el('span','',last?last.body.slice(0,90):''),el('small','',D2(r.updated_at)));
-  b.onclick=()=>{sig='';chat(r.id)};nodes.push(b)});
- panel(t('Messages'),...nodes);startTimer()}
+ await photos(rows.map(other));
+ const list=el('div','mlist'),find=el('input','mfind');find.type='search';find.placeholder='Rechercher…';find.hidden=true;
+ const draw=()=>{const k=find.value.trim().toLowerCase(),R=rows.filter(r=>(tab==='in'||new Set(r.dm_messages.map(m=>m.sender)).size>1)&&(!k||(label(r)+' '+r.dm_messages.map(m=>m.body).join(' ')).toLowerCase().includes(k)));
+  list.replaceChildren(...R.map(r=>{const last=r.dm_messages[r.dm_messages.length-1],u=unread(r),b=el('button','mrow'+(u?' new':'')),m=el('span','mtxt');b.type='button';b.dataset.quiet='1';
+   m.append(el('strong','',label(r)),el('span','',last?(last.sender===uid?'✓ ':'')+last.body.slice(0,90):''));b.append(ava(other(r),who(r)),m,el('small','',D2(r.updated_at)));b.onclick=()=>{sig='';chat(r.id)};return b}));
+  if(!R.length)list.append(el('div','',t('Aucun message pour le moment. Ouvrez une annonce et touchez « Écrire au vendeur ».')))};
+ const tabs=el('div','mtabs');[['in','📥 Boîte de réception'],['di','💬 Discussions'],['find','🔍']].forEach(([k,n])=>{const b=el('button',k===tab?'on':'',n);b.type='button';b.onclick=()=>{if(k==='find'){find.hidden=!find.hidden;find.focus();return}tab=k;[...tabs.children].forEach(c=>c.className=c===b?'on':'');draw()};tabs.append(b)});
+ find.oninput=draw;draw();show_(head(t('Messages')),tabs,find,list);startTimer()}
 async function chat(id,silent){
  view={t:'chat',id};let th;
  try{const r=await sb.from('dm_threads').select(COLS).eq('id',id).single();if(r.error)throw r.error;th=r.data}
- catch(e){if(!silent)panel(t('Messages'),el('div','',t('Messagerie indisponible pour le moment.')));return}
+ catch(e){if(!silent)show_(head(t('Messages')),el('div','',t('Messagerie indisponible pour le moment.')));return}
  th.dm_messages.sort((x,y)=>x.id-y.id);
  {const lm=th.dm_messages[th.dm_messages.length-1];if(silent&&cn[id]!=null&&th.dm_messages.length>cn[id]&&lm&&lm.sender!==uid)ding();cn[id]=th.dm_messages.length}
  const s='c'+id+':'+th.dm_messages.length;if(silent&&s===sig)return;sig=s;
  try{await rpc('dm_read',{p_thread:id});badge()}catch(e){}
+ await photos([other(th)]);
  const keep=silent&&$('#dmq')?$('#dmq').value:'';
- const back=el('button','',t('Retour à la liste'));back.dataset.quiet='1';back.onclick=()=>{sig='';inbox()};
- const l=el('div','hlist');th.dm_messages.forEach(m=>{const me=m.sender===uid,d=el('div','hmsg '+(me?'me':'ot'));d.append(el('div','',m.body),el('small','',D2(m.created_at)));l.append(d)});
- const f2=el('form','hform'),q=el('input');q.type='search';q.id='dmq';q.maxLength=1000;q.required=true;q.autocomplete='off';q.placeholder=t('Votre message…');q.setAttribute('aria-label',q.placeholder);q.value=keep;
- const go=el('button','cta',t('Envoyer'));go.dataset.quiet='1';f2.append(q,go);const err=el('small');err.setAttribute('role','alert');
+ const back=el('button','','← '+t('Retour à la liste'));back.type='button';back.dataset.quiet='1';back.onclick=()=>{sig='';inbox()};
+ const who_=el('div','mwho');who_.append(ava(other(th),who(th)),el('strong','',label(th)),back);
+ const l=el('div','hlist');th.dm_messages.forEach(m=>{const me=m.sender===uid,d=el('div','hmsg '+(me?'me':'ot'));d.append(el('div','',m.body),el('small','',D2(m.created_at)+(me?(m.read_at?' ✓✓':' ✓'):'')));l.append(d)});
+ const f2=el('form','mform'),q=el('textarea');q.id='dmq';q.rows=2;q.maxLength=1000;q.required=true;q.placeholder=t('Votre message…');q.setAttribute('aria-label',q.placeholder);q.value=keep;
+ const em=el('div','memo');em.hidden=true;['😀','🙂','👍','🙏','❤️','🎉','✅'].forEach(x=>{const k=el('button','',x);k.type='button';k.onclick=()=>{q.value=(q.value+x).slice(0,1000);q.focus()};em.append(k)});
+ const sm=el('button','msm','😊');sm.type='button';sm.title='Émojis';sm.onclick=()=>{em.hidden=!em.hidden};
+ const go=el('button','cta',t('Envoyer')+' ↗');go.dataset.quiet='1';f2.append(q,sm,go,em);const err=el('small');err.setAttribute('role','alert');
  f2.onsubmit=async e=>{e.preventDefault();const v=q.value.trim();if(!v)return;go.disabled=true;err.textContent='';
   try{await rpc('dm_send',{p_thread:id,p_body:v});sig='';await chat(id)}
   catch(x){err.textContent=t(/trop/i.test(String(x&&x.message))?'Trop de messages, patientez un peu.':'Message non envoyé, réessayez.');go.disabled=false}};
  let callb=null;if(th.a===uid&&!th.a_admin){const ad=all().find(x=>String(x.id)===String(th.ad_id)),C=ad&&(CO[ad.country||'ci']||CO.ci),tl=ad&&telOf(ad.tel,C);if(tl&&tl.length===C.n){callb=el('a','cta','📞 '+t('Appeler'));callb.href='tel:+'+C.dial+tl}}
- panel(who(th)+(th.ad_title?' · '+th.ad_title:''),back,...(callb?[callb]:[]),l,f2,err,el('small','',t('Voyez l’article avant de payer. N’envoyez pas d’avance.')));
+ show_(head(t('Messages')),who_,...(callb?[callb]:[]),l,el('div','mwarn','🛡️ '+t('Voyez l’article avant de payer. N’envoyez pas d’avance.')),f2,err);
  const lst=$('#box .hlist');if(lst)lst.scrollTop=lst.scrollHeight;startTimer()}
+/* Photo de profil : demandée après l'inscription */
+const shrink=file=>new Promise((ok,ko)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const c=el('canvas'),n=Math.min(im.width,im.height);c.width=c.height=160;c.getContext('2d').drawImage(im,(im.width-n)/2,(im.height-n)/2,n,n,0,0,160,160);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.8))};im.onerror=ko;im.src=u});
+function askPhoto(){const f=el('input');f.type='file';f.accept='image/*';const pv=el('img','ava big');pv.hidden=true;pv.alt='';const m=el('small');m.setAttribute('role','alert');let data='';
+ const ok=el('button','cta','Enregistrer ma photo');ok.dataset.quiet='1';ok.disabled=true;
+ f.onchange=async()=>{try{data=await shrink(f.files[0]);pv.src=data;pv.hidden=false;ok.disabled=false}catch(e){m.textContent='Image illisible, choisissez-en une autre.'}};
+ ok.onclick=async()=>{ok.disabled=true;const r=await sb.from('profiles').upsert({id:uid,avatar:data});if(r.error){m.textContent='Photo non enregistrée, réessayez.';ok.disabled=false;return}PH[uid]=data;$('#dx').close()};
+ panel('Ajoutez votre photo de profil',el('div','','Elle sera visible par les membres avec qui vous discutez.'),pv,f,ok,m)}
+let asked=false;const tick=setInterval(async()=>{if(asked||!sb||!uid||document.querySelector('dialog[open]'))return;asked=true;clearInterval(tick);
+ const r=await sb.from('profiles').select('avatar').eq('id',uid).maybeSingle();if(!r.error&&!(r.data&&r.data.avatar)&&!document.querySelector('dialog[open]'))askPhoto()},3000);
+$('#prof').addEventListener('click',()=>{if(!uid)return;const b=el('button','','📷 Changer ma photo de profil');b.type='button';b.onclick=askPhoto;$('#box').insertBefore(b,$('#box').lastElementChild)});
 btn.onclick=async()=>{await session;if(!sb||!uid)return account();sig='';inbox()};
 /* bouton « Écrire au vendeur » en bas de chaque annonce publiée par un autre utilisateur */
 const show0=show;
