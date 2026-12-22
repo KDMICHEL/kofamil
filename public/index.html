@@ -241,6 +241,66 @@ header .bar #go{min-width:196px;background:linear-gradient(#2fd83a,#0b8a1c)}#go:
 .mform{display:flex;flex-wrap:wrap;gap:8px;border:1px solid #ffffff44;border-radius:12px;padding:8px;background:#04100b}.mform textarea{width:100%;border:0;background:none;color:#fff;font:inherit;resize:none}
 .mform .msm,.memo button{border:0;background:none;font-size:20px;cursor:pointer}.mform .cta{width:auto;margin-left:auto;background:linear-gradient(#ff9d1f,#ee5a00);color:#fff}.memo{width:100%}.memo[hidden]{display:none}
 </style>
+<style>
+#dx.msg{max-height:92vh;overflow:hidden}
+#dx.msg #box{max-height:calc(92vh - 50px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#2ee58a55 transparent}
+#dx.msg #box:has(.mform){display:flex;flex-direction:column;height:calc(92vh - 50px);overflow:hidden}
+#dx.msg #box:has(.mform) .hlist{flex:1 1 0;min-height:60px;max-height:none;overflow-y:auto;scrollbar-width:thin}
+#dx.msg .mform{position:relative;flex-wrap:nowrap;align-items:center;gap:8px;padding:6px 8px}
+#dx.msg .mform textarea{flex:1;width:auto;min-width:0;height:44px;min-height:44px;margin:0;padding:10px 6px}
+#dx.msg .mform .msm{order:-1;flex:none;width:40px;min-height:40px;margin:0;padding:0}
+#dx.msg .mform .cta{flex:none;width:auto;min-height:44px;margin:0;padding:8px 16px}
+#dx.msg .memo{position:absolute;left:0;bottom:100%;width:auto;background:#0b241a;border:1px solid #2ee58a55;border-radius:12px;padding:4px;display:flex}
+#dx.msg .memo[hidden]{display:none}
+#dx.msg .memo button{width:36px;min-height:36px;margin:0;padding:0}
+</style>
+<style>
+#promo{max-width:760px;margin-left:auto!important;margin-right:auto!important;padding:8px 16px!important;min-height:0!important;border-radius:12px}
+#promo b{font-size:16px}#promo b::before{font-size:26px}#promo b::after{font-size:12px}
+#promo button{min-height:34px!important;padding:6px 14px!important;font-size:13px}
+@media(max-width:600px){#promo{display:none!important}}
+</style>
+<style>
+#dx.allc{width:min(640px,96vw);max-height:92vh;overflow:hidden}
+#dx.allc #box{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-height:calc(92vh - 48px);overflow-y:auto;scrollbar-width:none;padding:2px 4px 10px}
+#dx.allc #box::-webkit-scrollbar{display:none}
+#dx.allc #box>strong,#dx.allc #box>button:last-child{grid-column:1/-1}
+#dx.allc #box>button{margin:0;min-height:54px;border:1px solid #3ee08f66;border-radius:14px;background:linear-gradient(#1f6a47,#0d3a26);color:#fff;font-weight:700;text-shadow:0 1px 2px #000;box-shadow:inset 0 1px 0 #ffffff40,0 5px 0 #04170e,0 8px 12px #0008;transition:transform .1s,box-shadow .1s}
+#dx.allc #box>button:hover{transform:translateY(-2px);filter:brightness(1.15)}
+#dx.allc #box>button:active{transform:translateY(4px);box-shadow:inset 0 2px 4px #0008,0 1px 0 #04170e}
+@media(max-width:600px){#dx.allc #box{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<style>
+#dx.allc #box>button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:96px}
+.cico{font-size:46px;line-height:1.1;filter:drop-shadow(0 4px 3px #0009)}
+.cnav{grid-column:1/-1;position:sticky;bottom:0;display:flex;justify-content:flex-end;gap:10px;pointer-events:none}
+.cnav button{pointer-events:auto;width:48px;height:48px;border-radius:50%;border:1px solid #8cff8c;background:linear-gradient(#2fd83a,#0b8a1c);color:#fff;font-size:18px;box-shadow:0 4px 0 #04170e,0 6px 10px #0009;cursor:pointer}
+</style>
+<style>
+#dx.allc{width:min(540px,96vw)}
+#dx.allc #box{gap:10px}
+#dx.allc #box>button{min-height:74px;font-size:13px;padding:6px}
+#dx.allc .cico{font-size:32px}
+#dx.allc .cnav button{width:40px;height:40px;font-size:15px}
+</style>
+<style>
+/* Relief 3D pour toutes les options */
+button,a.cta,select,summary{box-shadow:inset 0 1px 0 #ffffff55,inset 0 -3px 0 #0004,0 4px 0 #02100a,0 7px 10px #0007!important;transition:transform .1s,filter .1s}
+button:not(.cta):not(.on):not([aria-pressed=true]),select{background-image:linear-gradient(#ffffff1f,#ffffff05 50%,#0003)}
+header select#city,header select#sort{background-image:none}
+a.cta,button.cta{background-image:linear-gradient(#ffffff40,#ffffff00 50%,#0003)}
+button:not(:disabled):hover,a.cta:hover{filter:brightness(1.12)}
+button:not(:disabled):active,a.cta:active,summary:active{transform:translateY(3px);box-shadow:inset 0 2px 5px #0008,0 1px 0 #02100a!important}
+#box>div:has(.cta),#box>div:has(>button),.citem,.faq,.mrow,#grid>*{box-shadow:inset 0 1px 0 #ffffff30,0 6px 0 #02100a,0 12px 18px #0008}
+#box{padding-bottom:10px}
+/* petites icônes internes : sans relief */
+.htools button,.memo button,.mform .msm{box-shadow:none!important;background-image:none!important}
+</style>
+<style>
+/* aucune barre de défilement visible dans les fenêtres et les listes (le défilement reste actif) */
+dialog,dialog *,#cats{scrollbar-width:none!important}
+dialog::-webkit-scrollbar,dialog *::-webkit-scrollbar,#cats::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+</style>
 </head><body>
 <div id="pin"></div>
 <header><div class="w"><div class="top"><div class="brand"><button id="ctry" aria-label="Pays"></button><h1 aria-label="KOFAMIL, petites annonces"><canvas id="logo" role="img" aria-label="KOFAMIL petites annonces"></canvas></h1></div><div class="slogan"><b>Achetez • Vendez • Échangez</b><b>en toute confiance !</b></div><div class="acts"><button id="catl">Faire un don</button><button class="cta" id="new">Publier une annonce</button><button id="inst" hidden>Installer l’application</button></div></div>
@@ -249,7 +309,7 @@ header .bar #go{min-width:196px;background:linear-gradient(#2fd83a,#0b8a1c)}#go:
 <select id="city" aria-label="Ville"></select>
 <input id="max" type="number" min="0" placeholder="Prix max (FCFA)" aria-label="Prix maximum">
 <select id="sort" aria-label="Tri"><option value="new">Plus récentes</option><option value="up">Prix croissant</option><option value="down">Prix décroissant</option></select></div>
-<div class="bar"><button id="allb">Toutes les catégories</button><button id="go" type="button">Rechercher</button></div></div></header>
+<div class="bar"><button id="allb">Toutes les catégories</button></div></div></header>
 <nav class="w" id="cats" aria-label="Rubriques"></nav>
 <main class="w"><div id="tiles"></div><small id="status">Chargement des annonces…</small><div id="grid"></div></main>
 <dialog id="dx"><div id="box" style="display:flex;flex-direction:column;gap:9px"></div></dialog>
@@ -430,7 +490,7 @@ f.onsubmit=async e=>{e.preventDefault();const err=$('#err'),v=Object.fromEntries
  catch(x){err.textContent=t('L’annonce n’a pas été publiée. Vérifiez la photo ou vos droits d’accès, puis réessayez.')}
  $('#send').disabled=false};
 const opt=(s,list)=>list.forEach(x=>s.add(new Option(x,x)));
-function panel(title,...nodes){$('#dx').classList.remove('big','help','msg');const c=el('button','',t('Fermer'));c.onclick=()=>$('#dx').close();$('#box').replaceChildren(el('strong','',title),...nodes,c);if(!$('#dx').open)$('#dx').showModal()}
+function panel(title,...nodes){$('#dx').classList.remove('big','help','msg','allc');const c=el('button','',t('Fermer'));c.onclick=()=>$('#dx').close();$('#box').replaceChildren(el('strong','',title),...nodes,c);if(!$('#dx').open)$('#dx').showModal()}
 // Textes fixes de la page : on garde le français d’origine pour pouvoir changer de langue
 const STAT=[],tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
 for(let n;(n=tw.nextNode());){const k=n.nodeValue.trim();if(EN[k])STAT.push([n,n.nodeValue,k])}
@@ -828,7 +888,7 @@ async function chat(id,silent){
  const back=el('button','','← '+t('Retour à la liste'));back.type='button';back.dataset.quiet='1';back.onclick=()=>{sig='';inbox()};
  const who_=el('div','mwho');who_.append(ava(other(th),who(th)),el('strong','',label(th)),back);
  const l=el('div','hlist');th.dm_messages.forEach(m=>{const me=m.sender===uid,d=el('div','hmsg '+(me?'me':'ot'));d.append(el('div','',m.body),el('small','',D2(m.created_at)+(me?(m.read_at?' ✓✓':' ✓'):'')));l.append(d)});
- const f2=el('form','mform'),q=el('textarea');q.id='dmq';q.rows=2;q.maxLength=1000;q.required=true;q.placeholder=t('Votre message…');q.setAttribute('aria-label',q.placeholder);q.value=keep;
+ const f2=el('form','mform'),q=el('textarea');q.id='dmq';q.rows=1;q.maxLength=1000;q.required=true;q.placeholder=t('Votre message…');q.setAttribute('aria-label',q.placeholder);q.value=keep;
  const em=el('div','memo');em.hidden=true;['😀','🙂','👍','🙏','❤️','🎉','✅'].forEach(x=>{const k=el('button','',x);k.type='button';k.onclick=()=>{q.value=(q.value+x).slice(0,1000);q.focus()};em.append(k)});
  const sm=el('button','msm','😊');sm.type='button';sm.title='Émojis';sm.onclick=()=>{em.hidden=!em.hidden};
  const go=el('button','cta',t('Envoyer')+' ↗');go.dataset.quiet='1';f2.append(q,sm,go,em);const err=el('small');err.setAttribute('role','alert');
@@ -1022,5 +1082,8 @@ function style(a){
  d.replaceChildren(hero,body,...(bar.children.length?[bar]:[]));
 }})();
 </script>
-<script>document.getElementById('go').onclick=()=>{document.getElementById('q').dispatchEvent(new Event('input'));document.getElementById('grid').scrollIntoView({behavior:'smooth'})};</script>
+<script>document.getElementById('allb').addEventListener('click',()=>{const d=document.getElementById('dx'),box=document.getElementById('box');d.classList.add('allc');
+ box.querySelectorAll(':scope>button:not(:last-child)').forEach(b=>{const m=b.textContent.trim().match(/^(\P{L}+)\s+(.+)$/u);if(!m)return;const i=document.createElement('span');i.className='cico';i.textContent=m[1];b.replaceChildren(i,document.createTextNode(m[2]))});
+ const nav=document.createElement('div');nav.className='cnav';[['▲',-1],['▼',1]].forEach(([x,n])=>{const b=document.createElement('button');b.type='button';b.textContent=x;b.setAttribute('aria-label',n<0?'Monter':'Descendre');b.onclick=()=>box.scrollBy({top:n*box.clientHeight*.7,behavior:'smooth'});nav.append(b)});
+ box.insertBefore(nav,box.lastElementChild);box.scrollTop=0});</script>
 </body></html>
