@@ -145,15 +145,65 @@ select{text-overflow:ellipsis}
  #detail{padding:0 14px 14px}#detail .gal{margin:0 -14px}
  #detail .cta{position:sticky;bottom:0;z-index:5}
 }
-</style></head><body>
+</style><style>
+.gmap{width:100%;height:240px;border:0;border-radius:12px;flex:none}
+#dx.big{width:min(820px,96vw)}
+.citem{display:grid;grid-template-columns:220px 1fr;gap:14px;background:var(--soft);border-radius:16px;padding:14px}
+.citem>img,.cnoimg{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px}
+.cnoimg{display:grid;place-items:center;font-size:64px}
+.cinfo{display:flex;flex-direction:column;gap:6px;min-width:0;overflow-wrap:anywhere}.cinfo h3,.cinfo p{margin:0}
+.cprice{font-size:22px;color:#f77f00}
+.cacts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}.cacts>*{flex:1 1 160px}
+.ctotal{font-size:22px;font-weight:700}
+#df{width:min(760px,96vw);padding:26px}
+#df input,#df select,#df textarea{min-height:52px;font-size:17px;border-radius:12px}
+#df textarea{min-height:140px}
+@media(max-width:600px){#df{width:100vw;padding:18px}#dx.big{width:100vw}.citem{grid-template-columns:1fr}.citem>img,.cnoimg{aspect-ratio:4/3}}
+</style>
+<style>
+:root,:root:not([data-theme]){--bg:#04140d;--soft:#0b241a;--ink:#f1fff7;--mute:#9fc2b0;color-scheme:dark}
+body{background:#04140d;color:#f1fff7}
+header{background:radial-gradient(ellipse at 65% 0,#12924f 0,#06502f 38%,#032418 75%)!important}
+header .w,nav#cats.w,main.w{max-width:1220px}
+.slogan{display:flex;flex-direction:column;align-items:center;border-left:2px solid #fff9;padding-left:28px;font-style:italic;font-size:19px;margin-right:auto;margin-left:14px}
+.slogan b+b{color:#ffd21f;border-bottom:3px solid #ffb300;border-radius:0 0 50% 0}
+.acts #catl,.acts #new{border-radius:999px!important;min-height:52px;padding:10px 24px;font-weight:800}
+.acts #catl{border:2px solid #ffe11f;box-shadow:0 0 14px #ffe11f99;background:#0a3d25}
+.acts #new{background:linear-gradient(#ff9d1f,#ee5a00);border:2px solid #ffc14d;box-shadow:0 0 18px #ff7a00aa;color:#fff}.acts #new::before{content:"📢 "}
+header .util{border:2px solid #1fd07a88;border-radius:18px 18px 0 0;border-bottom:0;padding:10px;background:#03301f99}
+header .util .chip,header .util .ic{border:1.5px solid #2ee58a77!important;background:#06291b!important;min-height:44px;font-weight:700}
+header .util #jobs{border:2px solid #4dff6a!important;background:linear-gradient(#149a35,#075c22)!important;box-shadow:0 0 14px #35ff6a88}
+header .util #vid{border:2px solid #ffd21f!important;color:#ffd21f;box-shadow:0 0 10px #ffd21f66}
+.search,.bar{background:#03301f99;border:2px solid #1fd07a88;border-width:0 2px;padding:6px 10px;margin:0!important}
+.bar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom-width:2px;border-radius:0 0 18px 18px;padding-bottom:12px}
+header .search input,header .search select{background-color:#05170f;border:1.5px solid #2ee58a66;border-radius:12px;min-height:52px;font-weight:600}
+header #q,header #city,header #max,header #sort{padding-left:42px;background-repeat:no-repeat;background-position:12px center}
+header #q{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='22' height='22'><text y='18' font-size='18'>🔍</text></svg>")}header #city{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='22' height='22'><text y='18' font-size='18'>📍</text></svg>")}header #max{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='22' height='22'><text y='18' font-size='18'>💰</text></svg>")}header #sort{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='22' height='22'><text y='18' font-size='18'>↕️</text></svg>")}
+header .bar button{border-radius:14px;min-height:50px;font-weight:800;border:2px solid #4dff6a;background:linear-gradient(#0f8a32,#06501f);box-shadow:0 0 12px #35ff6a66}
+#allb::before{content:"▦ "}#allb::after{content:" ▾"}
+header .bar #go{min-width:196px;background:linear-gradient(#2fd83a,#0b8a1c)}#go::before{content:"🔍 "}
+#cats button{background:#0a2419;color:#fff;border:1.5px solid #2ee58a33;border-radius:999px;min-height:44px;font-weight:700}
+#cats button[aria-pressed=true]{background:linear-gradient(#2fd83a,#0b8a1c);border-color:#8cff8c;box-shadow:0 0 14px #35ff6a99}
+#promo{background:linear-gradient(100deg,#fff3a8,#fffbe6 45%,#ffc928)!important;color:#0b2a18!important;border:2px solid #ffd21f;border-radius:16px}
+#promo b{color:#0b3d22;font-size:21px}#promo b::before{content:"🎁 ";font-size:40px;vertical-align:middle}
+#promo b::after{content:"Une plateforme simple, rapide et sécurisée.";display:block;font-size:14px;font-style:italic}
+#promo button{background:linear-gradient(#ff9d1f,#ee5a00)!important;color:#fff!important;border-radius:999px;box-shadow:0 4px 14px #ee5a0088}#promo button::after{content:" →"}
+#tiles{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:12px!important}
+#tiles button{flex-direction:row!important;align-items:center;justify-content:flex-start!important;gap:8px;height:68px!important;padding:8px 10px!important;color:#fff;border:2px solid var(--c);background:linear-gradient(120deg,color-mix(in srgb,var(--c) 28%,#04140d),#071c13 70%);box-shadow:0 0 10px color-mix(in srgb,var(--c) 55%,transparent);font-size:14px!important}
+#tiles button span{order:-1;align-self:center;font-size:36px!important}
+#tiles button::after{content:"›";margin-left:auto;font-size:26px}
+@media(max-width:900px){.slogan{display:none}#tiles{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:600px){#tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important}header .bar #go{flex:1}}
+</style>
+</head><body>
 <div id="pin"></div>
-<header><div class="w"><div class="top"><div class="brand"><button id="ctry" aria-label="Pays"></button><h1 aria-label="KOFAMIL, petites annonces"><canvas id="logo" role="img" aria-label="KOFAMIL petites annonces"></canvas></h1></div><div class="acts"><button id="catl">Faire un don</button><button class="cta" id="new">Publier une annonce</button><button id="inst" hidden>Installer l’application</button></div></div>
+<header><div class="w"><div class="top"><div class="brand"><button id="ctry" aria-label="Pays"></button><h1 aria-label="KOFAMIL, petites annonces"><canvas id="logo" role="img" aria-label="KOFAMIL petites annonces"></canvas></h1></div><div class="slogan"><b>Achetez • Vendez • Échangez</b><b>en toute confiance !</b></div><div class="acts"><button id="catl">Faire un don</button><button class="cta" id="new">Publier une annonce</button><button id="inst" hidden>Installer l’application</button></div></div>
 <div class="util"><button class="chip" id="jobs">Carrière chez <b translate="no">KOFAMIL</b></button><button class="chip" id="biz">Entreprises ▾</button><button class="chip" id="vid" title="Google Flow"><span aria-hidden="true">🎬</span> VIDEO IA</button><span class="sp"></span><button class="ic" id="msgb" aria-label="Messages">✉️</button><button class="ic" id="cartb">🛒</button><button class="ic" id="help">Aide</button><button class="ic" id="prof">Connexion</button><button class="ic" id="langb" aria-label="Langue">🌐 FR ▾</button><button id="favb" aria-label="Favoris" hidden>♡</button></div>
 <div class="search"><input id="q" type="search" placeholder="Que cherchez-vous ?" aria-label="Recherche">
 <select id="city" aria-label="Ville"></select>
 <input id="max" type="number" min="0" placeholder="Prix max (FCFA)" aria-label="Prix maximum">
 <select id="sort" aria-label="Tri"><option value="new">Plus récentes</option><option value="up">Prix croissant</option><option value="down">Prix décroissant</option></select></div>
-<div class="bar"><button id="allb">Toutes les catégories</button></div></div></header>
+<div class="bar"><button id="allb">Toutes les catégories</button><button id="go" type="button">Rechercher</button></div></div></header>
 <nav class="w" id="cats" aria-label="Rubriques"></nav>
 <main class="w"><div id="tiles"></div><small id="status">Chargement des annonces…</small><div id="grid"></div></main>
 <dialog id="dx"><div id="box" style="display:flex;flex-direction:column;gap:9px"></div></dialog>
@@ -252,7 +302,7 @@ const L5=(fr,en,es,ru,zh,ar)=>({fr,en,es,ru,zh,ar}[lang]||fr);
 const LOC={fr:'fr-FR',en:'en-US',es:'es-ES',ru:'ru-RU',zh:'zh-CN',ar:'ar-SA'},LNAME={fr:'Français',en:'English',es:'Español',ru:'Русский',zh:'中文',ar:'العربية'};
 const FOUNDER='Koné Michel';
 const telOf=(raw,C)=>String(raw||'').replace(/\D/g,'').replace(new RegExp('^'+C.dial+'(?=\\d{'+C.n+'}$)'),'');
-const CATS={Véhicules:'🚗',Immobilier:'🏠',Téléphones:'📱',Électronique:'💻',Maison:'🛋️',Mode:'👗',Emploi:'💼',Services:'🔧',Animaux:'🐓',Agriculture:'🌾',Vacances:'🧳','Pièces détachées':'⚙️',Équipements:'🏗️',Locaux:'🏢',Marchandises:'📦'};
+const CATS={Emploi:'💼',Véhicules:'🚗',Immobilier:'🏠',Téléphones:'📱',Électronique:'💻',Maison:'🛋️',Mode:'👗',Services:'🛠️',Animaux:'🐶',Agriculture:'🚜',Vacances:'🌴','Pièces détachées':'⚙️',Équipements:'🏗️',Locaux:'🏢',Marchandises:'📦'};
 const BIZ=['Équipements','Locaux','Marchandises'],SHIP=['Téléphones','Électronique','Maison','Mode','Pièces détachées','Marchandises'];
 let cart=[],name='';try{cart=JSON.parse(localStorage.getItem('cart'))||[];name=localStorage.getItem('name')||''}catch(e){}
 // Annonces d’exemple : placées dans les villes du pays choisi
@@ -275,7 +325,7 @@ function render(){
  $('#cats').replaceChildren(...['Tout','Favoris','Mes annonces',...Object.keys(CATS)].map(c=>{const b=el('button','',(CATS[c]?CATS[c]+' ':'')+t(c));b.setAttribute('aria-pressed',c===cat);b.onclick=()=>{cat=c;render()};return b}));
  const q=$('#q').value.toLowerCase(),city=$('#city').value,max=+$('#max').value||Infinity,s=$('#sort').value;
  $('#tiles').hidden=cat!=='Tout';
- const tile=c=>{const b=el('button','',t(c));b.append(el('span','',CATS[c]));b.onclick=()=>{cat=c;render()};return b};
+ const tile=c=>{const b=el('button','',t(c));b.append(el('span','',CATS[c]));b.style.setProperty('--c',['#ff4d4d','#19e6b0','#ff5c8a','#6c7bff','#c7e62e','#20d5e6','#ff8a3d','#19d3c5','#ffb020','#5ee62e','#ffc21a','#8be04e'][Object.keys(CATS).indexOf(c)%12]);b.onclick=()=>{cat=c;render()};return b};
  $('#tiles').replaceChildren(...Object.keys(CATS).filter(c=>!BIZ.includes(c)).map(tile),el('h2','',t('Tout pour les entreprises')),...BIZ.map(tile));
  $('#cartb').textContent='🛒 '+cart.length;$('#cartb').setAttribute('aria-label',t('Panier')+', '+cart.length+' '+t('article(s)'));$('#favb').textContent='♡ '+favs.length;$('#prof').textContent=name||'Mon profil';
  const list=all().filter(a=>(a.country||'ci')===country&&(cat==='Tout'||(cat==='Favoris'?favs.includes(a.id):cat==='Mes annonces'?a.own:a.cat===cat))&&(!city||a.city===city)&&a.price<=max&&(a.title+' '+a.desc).toLowerCase().includes(q))
@@ -287,7 +337,7 @@ const waMsg=a=>{const c=a.country||country,u=CUR(c),n=Number(a.price).toLocaleSt
  return 'Bonjour, je suis intéressé(e) par votre annonce sur KOFAMIL :\n\n📌 *'+a.title+'*\n💰 '+n+' '+u+'\n📍 '+(a.city||'')+'\n🔗 '+location.origin+'/?annonce='+encodeURIComponent(a.id)+'\n\nEst-ce toujours disponible ?'};
 function show(a){
  const d=$('#detail');d.replaceChildren(gallery(a),el('span','price',money(a.price,a.country)),el('strong','',a.title),el('small','',t(a.cat)+', '+a.city),el('div','',a.desc));
- if(typeof a.lat==='number'&&typeof a.lng==='number'){const m=el('a','','📍 '+t('Voir l’emplacement du produit sur la carte'));m.href='https://www.google.com/maps?q='+a.lat+','+a.lng;m.target='_blank';m.rel='noopener';d.append(m)}
+ if(typeof a.lat==='number'&&typeof a.lng==='number'){const m=el('a','','📍 '+t('Voir l’emplacement du produit sur la carte'));m.href='https://www.google.com/maps?q='+a.lat+','+a.lng;m.target='_blank';m.rel='noopener';d.append(gmap(a.lat,a.lng),m)}
  const C=CO[a.country]||CO.ci,tel=telOf(a.tel,C);
  if(a.demo)d.append(el('small','',t('Annonce d’exemple : aucun vendeur à contacter.')));
  else if(tel.length===C.n){const w=el('a','cta',t('Écrire sur WhatsApp'));w.href='https://wa.me/'+C.dial+tel+'?text='+encodeURIComponent(waMsg(a));w.target='_blank';w.rel='noopener';const ca=el('a','cta','📞 '+t('Appeler'));ca.href='tel:+'+C.dial+tel;d.append(w,ca,el('div','',t('Téléphone : ')+'+'+C.dial+' '+tel),el('small','',t('Voyez l’article avant de payer. N’envoyez pas d’avance.')))}
@@ -305,7 +355,23 @@ let GEO=null;
 const geoStat=m=>{$('#geos').textContent=m};
 const getGeo=()=>new Promise((ok,ko)=>{if(!navigator.geolocation)return ko(new Error('nogeo'));navigator.geolocation.getCurrentPosition(p=>{GEO={lat:+p.coords.latitude.toFixed(3),lng:+p.coords.longitude.toFixed(3)};ok(GEO)},ko,{enableHighAccuracy:true,timeout:15000,maximumAge:60000})});
 async function askGeo(){const b=$('#geob');b.disabled=true;geoStat(t('Localisation en cours…'));try{await getGeo();$('.geo').classList.add('ok');b.textContent='✅ '+t('Localisation activée');geoStat(t('Emplacement enregistré (précision environ 100 m).'));return true}catch(e){$('.geo').classList.remove('ok');geoStat(t('Localisation refusée. Autorisez-la dans les réglages du navigateur, puis réessayez.'));return false}finally{b.disabled=false}}
-$('#geob').onclick=askGeo;
+/* Collez ici votre clé Google Maps pour déplacer le repère avec le doigt */
+const GMAPS_KEY='';
+function gmap(lat,lng){const i=el('iframe','gmap');i.src='https://maps.google.com/maps?q='+lat+','+lng+'&z=15&output=embed';i.title='Carte Google Maps';i.loading='lazy';return i}
+const pmap=el('div');pmap.id='pmap';pmap.hidden=true;$('#geob').after(pmap);
+let gload=null;
+const loadG=()=>gload||(gload=new Promise((ok,ko)=>{window.gmReady=ok;const sc=el('script');sc.src='https://maps.googleapis.com/maps/api/js?key='+GMAPS_KEY+'&callback=gmReady';sc.onerror=()=>{gload=null;ko()};document.head.append(sc)}));
+async function showPick(){
+ if(!GMAPS_KEY){if(GEO){pmap.replaceChildren(gmap(GEO.lat,GEO.lng));pmap.hidden=false}return}
+ try{await loadG()}catch(e){return}
+ pmap.hidden=false;const p=GEO||{lat:5.348,lng:-4.027},box=el('div','gmap');pmap.replaceChildren(box,el('small','','Touchez la carte ou faites glisser le repère pour corriger l’emplacement.'));
+ const map=new google.maps.Map(box,{center:p,zoom:15,gestureHandling:'greedy'}),mk=new google.maps.Marker({map,position:p,draggable:true});
+ const set=e=>{mk.setPosition(e.latLng);GEO={lat:+e.latLng.lat().toFixed(5),lng:+e.latLng.lng().toFixed(5)};$('.geo').classList.add('ok')};
+ map.addListener('click',set);mk.addListener('dragend',set)}
+$('#geob').onclick=async()=>{await askGeo();$('#geob').disabled=false;showPick()};
+$('#f').addEventListener('reset',()=>{pmap.hidden=true});
+document.querySelectorAll('dialog').forEach(d=>{let out=false;const isOut=e=>{const r=d.getBoundingClientRect();return e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)};
+ d.addEventListener('pointerdown',e=>{out=isOut(e)});d.addEventListener('click',e=>{if(out&&isOut(e))d.close()})});
 f.elements.photo.onchange=()=>{$('#prev').replaceChildren(...[...f.elements.photo.files].slice(0,4).map(x=>{const i=el('img');i.src=URL.createObjectURL(x);i.alt='';return i}))};
 f.onsubmit=async e=>{e.preventDefault();const err=$('#err'),v=Object.fromEntries(new FormData(f)),C=CO[country];
  if(telOf(v.tel,C).length!==C.n){err.textContent=L5('Saisissez un numéro à '+C.n+' chiffres ('+C.fr+').','Enter a '+C.n+'-digit number ('+C.en+').','Introduzca un número de '+C.n+' dígitos ('+C.es+').','Введите номер из '+C.n+' цифр ('+C.ru+').','请输入 '+C.n+' 位号码（'+C.zh+'）。','أدخل رقمًا من '+C.n+' أرقام ('+C.ar+').');return}
@@ -318,7 +384,7 @@ f.onsubmit=async e=>{e.preventDefault();const err=$('#err'),v=Object.fromEntries
  catch(x){err.textContent=t('L’annonce n’a pas été publiée. Vérifiez la photo ou vos droits d’accès, puis réessayez.')}
  $('#send').disabled=false};
 const opt=(s,list)=>list.forEach(x=>s.add(new Option(x,x)));
-function panel(title,...nodes){const c=el('button','',t('Fermer'));c.onclick=()=>$('#dx').close();$('#box').replaceChildren(el('strong','',title),...nodes,c);if(!$('#dx').open)$('#dx').showModal()}
+function panel(title,...nodes){$('#dx').classList.remove('big');const c=el('button','',t('Fermer'));c.onclick=()=>$('#dx').close();$('#box').replaceChildren(el('strong','',title),...nodes,c);if(!$('#dx').open)$('#dx').showModal()}
 // Textes fixes de la page : on garde le français d’origine pour pouvoir changer de langue
 const STAT=[],tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
 for(let n;(n=tw.nextNode());){const k=n.nodeValue.trim();if(EN[k])STAT.push([n,n.nodeValue,k])}
@@ -363,13 +429,18 @@ $('#langb').onclick=()=>panel(t('Langue'),...[['fr','Français'],['en','English'
 $('#new').onclick=()=>$('#df').showModal();$('#cancel').onclick=()=>$('#df').close();
 $('#allb').onclick=()=>panel(t('Toutes les catégories'),...['Tout',...Object.keys(CATS)].map(c=>{const b=el('button','',(CATS[c]||'')+' '+t(c));b.onclick=()=>{cat=c;$('#dx').close();render()};return b}));
 function openCart(){cart=cart.filter(id=>all().some(a=>a.id===id));save('cart',JSON.stringify(cart));render();const items=all().filter(a=>cart.includes(a.id));
- const redo=()=>{$('#dx').close();openCart()};
- const rows=items.map(a=>{const r=el('div','crow'),C=CO[a.country]||CO.ci,tel=telOf(a.tel,C);
-  const v=el('button','',a.title+' · '+money(a.price,a.country));v.onclick=()=>{$('#dx').close();show(a)};r.append(v);
-  if(!a.demo&&tel.length===C.n){const w=el('a','cta',t('Écrire sur WhatsApp'));w.href='https://wa.me/'+C.dial+tel+'?text='+encodeURIComponent(waMsg(a));w.target='_blank';w.rel='noopener';r.append(w)}
-  const x=el('button','',t('Retirer du panier'));x.onclick=()=>{cart=cart.filter(i=>i!==a.id);save('cart',JSON.stringify(cart));render();redo()};r.append(x);return r});
- const clr=el('button','',t('Vider le panier'));clr.onclick=()=>{cart=[];save('cart','[]');render();redo()};
- panel(t('Mon panier'),...rows,el('div','',items.length?t('Total : ')+totalMoney(items):t('Votre panier est vide.')),...(items.length?[clr]:[]),el('small','',t('Écrivez à chaque vendeur sur WhatsApp pour conclure. Voyez l’article avant de payer.')))}
+ const rows=items.map(a=>{const r=el('div','citem'),C=CO[a.country]||CO.ci,tel=telOf(a.tel,C),info=el('div','cinfo'),acts=el('div','cacts');
+  if(a.img){const im=el('img');im.src=a.img;im.alt=a.title;r.append(im)}else r.append(el('div','cnoimg',CATS[a.cat]||'📦'));
+  info.append(el('h3','',a.title),el('b','cprice',money(a.price,a.country)),el('small','',t(a.cat)+' · '+a.city+', '+(C[lang]||C.fr)));
+  if(a.t)info.append(el('small','',new Date(a.t).toLocaleDateString('fr-FR')));
+  if(a.desc)info.append(el('p','',a.desc));
+  if(!a.demo&&tel.length===C.n){info.append(el('small','','📞 +'+C.dial+' '+tel));const w=el('a','cta',t('Écrire sur WhatsApp'));w.href='https://wa.me/'+C.dial+tel+'?text='+encodeURIComponent(waMsg(a));w.target='_blank';w.rel='noopener';acts.append(w)}
+  const v=el('button','',"Voir l’annonce");v.onclick=()=>{$('#dx').close();show(a)};
+  const x=el('button','',t('Retirer du panier'));x.onclick=()=>{cart=cart.filter(i=>i!==a.id);save('cart',JSON.stringify(cart));render();openCart()};
+  acts.append(v,x);if(typeof a.lat==='number')info.append(gmap(a.lat,a.lng));r.append(info,acts);return r});
+ const clr=el('button','',t('Vider le panier'));clr.onclick=()=>{cart=[];save('cart','[]');render();openCart()};
+ panel(t('Mon panier')+' ('+items.length+')',...rows,el('div','ctotal',items.length?t('Total : ')+totalMoney(items):t('Votre panier est vide.')),...(items.length?[clr]:[]),el('small','',t('Écrivez à chaque vendeur sur WhatsApp pour conclure. Voyez l’article avant de payer.')));
+ $('#dx').classList.add('big')}
 $('#cartb').onclick=openCart;
 const pick=(title,list)=>panel(t(title),...list.map(c=>{const b=el('button','',CATS[c]+' '+t(c));b.onclick=()=>{cat=c;$('#dx').close();render()};return b}));
 function aboutPage(){
@@ -874,4 +945,5 @@ function style(a){
  d.replaceChildren(hero,body,...(bar.children.length?[bar]:[]));
 }})();
 </script>
+<script>document.getElementById('go').onclick=()=>{document.getElementById('q').dispatchEvent(new Event('input'));document.getElementById('grid').scrollIntoView({behavior:'smooth'})};</script>
 </body></html>
