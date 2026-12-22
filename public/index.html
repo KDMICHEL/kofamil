@@ -64,7 +64,7 @@ dialog{max-width:94vw;max-height:90vh;max-height:90dvh;overflow:auto;overscroll-
 #vid{background:#ffffff14;border:1px solid var(--tag);color:var(--tag);border-radius:999px;font-weight:800;font-size:12px;padding:4px 11px;min-height:32px;margin-left:6px;letter-spacing:.3px}#vid:hover{background:var(--tag);color:#211a00;text-decoration:none}
 /* AIDE : messagerie + message audio */
 .hbadge{display:inline-block;min-width:18px;padding:0 5px;margin-left:5px;border-radius:999px;background:#f57c14;color:#1c1000;font-size:12px;font-weight:800;line-height:18px;text-align:center;vertical-align:middle}.hbadge[hidden]{display:none}
-.hlist{display:flex;flex-direction:column;gap:6px;max-height:40vh;overflow:auto;padding:4px}
+.hlist{display:flex;flex-direction:column;gap:6px;max-height:40vh;overflow:auto;padding:4px;flex:0 0 auto}.hlist>*{flex:none}
 .hmsg{max-width:85%;padding:8px 11px;border-radius:12px;background:var(--soft);overflow-wrap:anywhere;align-self:flex-start}.hmsg.me{align-self:flex-end;background:var(--green);color:#fff}.hmsg small{display:block;font-size:11px;margin-top:2px}.hmsg.me small{color:#ffffffb8}
 .hform{display:flex;gap:6px;flex-wrap:wrap}.hform input[type=search]{flex:1;min-width:0}.hform .hc{flex-basis:100%}
 .hitem{text-align:left;display:flex;flex-direction:column;gap:2px}.hitem.new{border-color:var(--orange);box-shadow:inset 0 0 0 1px var(--orange)}.hitem.off{opacity:.6}
@@ -194,6 +194,18 @@ header .bar #go{min-width:196px;background:linear-gradient(#2fd83a,#0b8a1c)}#go:
 #tiles button::after{content:"›";margin-left:auto;font-size:26px}
 @media(max-width:900px){.slogan{display:none}#tiles{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 @media(max-width:600px){#tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important}header .bar #go{flex:1}}
+</style>
+<style>
+#dx.help{width:min(600px,96vw);background:#06170f;color:#f1fff7;border:1px solid #2ee58a55;border-radius:18px;position:fixed}
+.hx{position:absolute;top:12px;right:12px;width:40px;height:40px;background:none;border:0;color:inherit;font-size:20px;cursor:pointer}
+#dx.help .hinfo{flex:none;border:1px solid #2ee58a88;background:#0d3a26;border-radius:12px;padding:12px}
+#dx.help .hform{display:grid;grid-template-columns:1fr auto;gap:8px;flex:none}
+#dx.help .hform textarea{min-height:84px;resize:vertical;border-radius:12px;padding:12px;font:inherit;background:#04100b;color:#fff;border:1px solid #ffffff44}
+#dx.help .hform .cta{width:auto;min-width:120px;background:linear-gradient(#ff9d1f,#ee5a00);color:#fff;border-radius:12px}
+#dx.help .hform .hc{grid-column:1/-1;order:3}
+#dx.help .faq{flex:none;border:1px solid #ffffff33;border-radius:12px;background:#0b241a;padding:12px 14px}
+#dx.help .faq summary{cursor:pointer;font-weight:700}.faq p{margin:8px 0 0;color:#9fc2b0}
+@media(max-width:480px){#dx.help .hform{grid-template-columns:1fr}}
 </style>
 </head><body>
 <div id="pin"></div>
@@ -384,7 +396,7 @@ f.onsubmit=async e=>{e.preventDefault();const err=$('#err'),v=Object.fromEntries
  catch(x){err.textContent=t('L’annonce n’a pas été publiée. Vérifiez la photo ou vos droits d’accès, puis réessayez.')}
  $('#send').disabled=false};
 const opt=(s,list)=>list.forEach(x=>s.add(new Option(x,x)));
-function panel(title,...nodes){$('#dx').classList.remove('big');const c=el('button','',t('Fermer'));c.onclick=()=>$('#dx').close();$('#box').replaceChildren(el('strong','',title),...nodes,c);if(!$('#dx').open)$('#dx').showModal()}
+function panel(title,...nodes){$('#dx').classList.remove('big','help');const c=el('button','',t('Fermer'));c.onclick=()=>$('#dx').close();$('#box').replaceChildren(el('strong','',title),...nodes,c);if(!$('#dx').open)$('#dx').showModal()}
 // Textes fixes de la page : on garde le français d’origine pour pouvoir changer de langue
 const STAT=[],tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
 for(let n;(n=tw.nextNode());){const k=n.nodeValue.trim();if(EN[k])STAT.push([n,n.nodeValue,k])}
@@ -588,10 +600,10 @@ const rpc=async(fn,a)=>{if(!sb)throw new Error('off');const r=await sb.rpc(fn,a)
 const mail=async(subject,f)=>{try{const r=await fetch('https://formsubmit.co/ajax/'+NOTIFY_TO,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',Accept:'application/json'},
  body:JSON.stringify({_subject:subject,_template:'table',_captcha:'false',page:location.href,date:new Date().toLocaleString('fr-FR'),pays:country,langue:lang,...f})});const j=await r.json().catch(()=>({}));return r.ok&&String(j.success)!=='false'}catch(e){return false}};
 const bub=(m,adm)=>{const me=adm?m.sender==='admin':m.sender==='user',d=el('div','hmsg '+(me?'me':'ot'));d.append(el('div','',m.body),el('small','',(!adm&&m.sender==='admin'?'KOFAMIL · ':'')+D(m.at||m.created_at)));return d};
-const FAQ=()=>[el('strong','',t('Questions fréquentes')),...['Publier : touchez « Publier une annonce » et remplissez le formulaire.','Acheter : voyez l’article en personne, dans un lieu public, avant de payer.','Arnaques : n’envoyez jamais d’avance ni de code reçu par SMS ou mobile money.','Supprimer : ouvrez votre annonce depuis « Mes annonces ».'].map(s=>el('div','',t(s)))];
+const FAQ=()=>[el('strong','',t('Questions fréquentes')),...[['📝','Publier : touchez « Publier une annonce » et remplissez le formulaire.'],['🛡️','Acheter : voyez l’article en personne, dans un lieu public, avant de payer.'],['⚠️','Arnaques : n’envoyez jamais d’avance ni de code reçu par SMS ou mobile money.'],['🗑️','Supprimer : ouvrez votre annonce depuis « Mes annonces ».']].map(([ic,x])=>{const v=t(x),k=v.indexOf(':'),d=el('details','faq');d.append(el('summary','',ic+'  '+v.slice(0,k).trim()),el('p','',v.slice(k+1).trim()));return d})];
 const leave=()=>{const b=$('#box').lastElementChild;if(b&&b.tagName==='BUTTON')b.textContent=t('Retour au site')};
 const bottom=()=>{const l=$('#box .hlist');if(l)l.scrollTop=l.scrollHeight};
-const mkForm=(ph,withContact)=>{const f2=el('form','hform'),q=el('input');q.type='search';q.id='hq';q.maxLength=1000;q.required=true;q.placeholder=t(ph);q.setAttribute('aria-label',t(ph));q.autocomplete='off';
+const mkForm=(ph,withContact)=>{const f2=el('form','hform'),q=el('textarea');q.rows=3;q.id='hq';q.maxLength=1000;q.required=true;q.placeholder=t(ph);q.setAttribute('aria-label',t(ph));q.autocomplete='off';
  const go=el('button','cta',t('Envoyer'));go.dataset.quiet='1';f2.append(q,go);let ci=null;
  if(withContact){ci=el('input','hc');ci.maxLength=80;ci.placeholder=t('E-mail ou téléphone (facultatif)');ci.setAttribute('aria-label',ci.placeholder);f2.append(ci)}
  const err=el('small');err.setAttribute('role','alert');return{f2,q,go,ci,err}};
@@ -611,7 +623,7 @@ async function userHelp(silent){
   nodes.push(el('div','',t('Écrivez-nous : votre message sera transmis à l’équipe KOFAMIL.')),F.f2,F.err,...FAQ())}
  else{
   if(th){const l=el('div','hlist');msgs.forEach(m=>l.append(bub(m,false)));nodes.push(l);
-   if(open&&msgs.length&&msgs[msgs.length-1].sender==='user')nodes.push(el('small','',t('Nous avons bien reçu votre demande. La réponse s’affichera ici, et le nombre de messages apparaîtra à côté du bouton Aide.')));
+   if(open&&msgs.length&&msgs[msgs.length-1].sender==='user')nodes.push(el('div','hinfo','ℹ️ '+t('Nous avons bien reçu votre demande. La réponse s’affichera ici, et le nombre de messages apparaîtra à côté du bouton Aide.')));
    if(!open)nodes.push(el('small','',t('Cette discussion est fermée. Vous pouvez poser une nouvelle question.')))}
   const F=mkForm(th&&open?'Votre réponse…':'Écrivez votre demande ici…',!(th&&open));F.q.value=keep;
   F.f2.onsubmit=async e=>{e.preventDefault();const v=F.q.value.trim();if(!v)return;F.go.disabled=true;F.err.textContent='';
@@ -624,7 +636,8 @@ async function userHelp(silent){
    c.onclick=async()=>{if(c.dataset.ok!=='1'){c.dataset.ok='1';c.textContent=t('Confirmer la fermeture');return}
     try{await rpc('help_close',{p_token:tok,p_thread:th.id});mail('KOFAMIL Aide : discussion fermée par l’utilisateur',{discussion:th.id});sig='';await userHelp()}catch(x){c.textContent=t('Message non envoyé, réessayez.')}};nodes.push(c)}
   nodes.push(...FAQ())}
- panel(t('Aide'),...nodes);leave();bottom();startTimer()}
+ const X=el('button','hx','✕');X.setAttribute('aria-label','Fermer');X.onclick=()=>$('#dx').close();
+ panel('🎧  '+t('Aide')+' & Support',X,...nodes);$('#dx').classList.add('help');leave();bottom();startTimer()}
 
 /* ---- côté administrateur (vous) : connectez-vous avec konemichel39@gmail.com ---- */
 async function adminHelp(openId,silent){
