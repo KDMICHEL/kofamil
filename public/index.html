@@ -315,6 +315,11 @@ dialog::-webkit-scrollbar,dialog *::-webkit-scrollbar,#cats::-webkit-scrollbar{d
 @media(max-width:400px){#pin .pr h1 canvas{max-width:110px}}
 </style>
 <style>select optgroup,select option{background:#06170f;color:#fff}</style>
+<style>
+.snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:9999}
+.snow i{position:absolute;top:-24px;color:#fff;opacity:.75;font-style:normal;animation:kfsnow linear both}
+@keyframes kfsnow{to{transform:translate(30px,105vh) rotate(360deg);opacity:.2}}
+</style>
 </head><body>
 <div id="pin"></div>
 <header><div class="w"><div class="top"><div class="brand"><button id="ctry" aria-label="Pays"></button><h1 aria-label="KOFAMIL, petites annonces"><canvas id="logo" role="img" aria-label="KOFAMIL petites annonces"></canvas></h1></div><div class="slogan"><b>Achetez • Vendez • Échangez</b><b>en toute confiance !</b></div><div class="acts"><button id="catl">Faire un don</button><button class="cta" id="new">Publier une annonce</button><button id="inst" hidden>Installer l’application</button></div></div>
@@ -799,12 +804,12 @@ const ss=speechSynthesis;let btn=null,running=false,played=false,stopped=false,m
 try{played=sessionStorage.getItem('welcomed')==='1'}catch(e){}
 const SPK={ar:["مرحبًا بكم في KOFAMIL، الإعلانات المبوبة {C}.", "للشراء، ابحث بكلمة أو بمدينة أو بأقصى سعر، أو تصفح الفئات: مركبات، عقارات، هواتف، وظائف، خدمات وغيرها الكثير.", "للبيع، اضغط انشر إعلانًا، وأضف صورة وسعرك ورقم هاتفك. سيتواصل معك المشترون مباشرة عبر واتساب أو الهاتف.", "احفظ إعلاناتك المفضلة وارجع إليها في أي وقت.", "للشركات فئاتها الخاصة: معدات ومحلات وبضائع. ويمكنك أيضًا الاطلاع على عروض العمل في KOFAMIL وتجربة أداة الفيديو بالذكاء الاصطناعي.", "يعمل الموقع في دول كثيرة وبست لغات: الفرنسية والإنجليزية والإسبانية والروسية والصينية والعربية. غيّر الدولة أو اللغة من أعلى الصفحة.", "لديك سؤال؟ اضغط مساعدة، واكتب طلبك، وسيجيبك فريقنا هنا مباشرة.", "لسلامتك، عاين السلعة دائمًا قبل الدفع، ولا ترسل أموالًا مسبقًا أبدًا. نتمنى لك زيارة طيبة في KOFAMIL!"],"es": ["Bienvenido a KOFAMIL, anuncios clasificados {C}.", "Para comprar, busque por palabra, por ciudad o por precio máximo, o explore las categorías: vehículos, inmuebles, teléfonos, empleo, servicios y muchas más.", "Para vender, pulse Publicar un anuncio, añada una foto, su precio y su número de teléfono. Los compradores le contactan directamente por WhatsApp o por teléfono.", "Guarde sus anuncios preferidos en favoritos y encuéntrelos cuando quiera.", "Las empresas tienen sus propias categorías: equipos, locales y mercancías. También puede ver las ofertas de empleo en KOFAMIL y probar la herramienta de video con IA.", "El sitio funciona en muchos países y en seis idiomas: francés, inglés, español, ruso, chino y árabe. Cambie el país o el idioma en la parte superior de la página.", "¿Alguna pregunta? Pulse Ayuda, escriba su consulta y nuestro equipo le responderá aquí mismo.", "Por su seguridad, vea siempre el artículo antes de pagar y nunca envíe dinero por adelantado. ¡Disfrute de su visita a KOFAMIL!"], "ru": ["Добро пожаловать в KOFAMIL — объявления: {C}.", "Чтобы купить, ищите по слову, по городу или по максимальной цене, либо просматривайте рубрики: транспорт, недвижимость, телефоны, работа, услуги и многое другое.", "Чтобы продать, нажмите «Подать объявление», добавьте фото, цену и номер телефона. Покупатели свяжутся с вами напрямую через WhatsApp или по телефону.", "Добавляйте понравившиеся объявления в избранное и возвращайтесь к ним в любое время.", "У бизнеса есть свои рубрики: оборудование, помещения и товары. Вы также можете посмотреть вакансии KOFAMIL и попробовать инструмент ИИ-видео.", "Сайт работает во многих странах и на шести языках: французском, английском, испанском, русском, китайском и арабском. Страну и язык можно изменить в верхней части страницы.", "Есть вопрос? Нажмите «Помощь», напишите запрос, и наша команда ответит вам прямо здесь.", "Для вашей безопасности всегда осматривайте товар перед оплатой и никогда не отправляйте деньги заранее. Приятного пользования KOFAMIL!"], "zh": ["欢迎来到 KOFAMIL，{C}分类广告平台。", "购买时，可以按关键词、城市或最高价格搜索，也可以浏览分类：车辆、房产、手机、招聘、服务等等。", "出售时，点击“发布广告”，添加照片、价格和电话号码。买家会通过 WhatsApp 或电话直接联系您。", "把喜欢的广告加入收藏，随时可以再次找到。", "企业有专属分类：设备、场地和商品。您还可以查看 KOFAMIL 的招聘信息，并试用 AI 视频工具。", "本网站在许多国家使用，支持六种语言：法语、英语、西班牙语、俄语、中文和阿拉伯语。您可以在页面顶部更换国家或语言。", "有问题吗？点击“帮助”，写下您的需求，我们的团队会在这里回复您。", "为了您的安全，付款前请务必先查看物品，切勿提前汇款。祝您使用 KOFAMIL 愉快！"]};
 const NEWS={"fr": "Nouveauté sur KOFAMIL ! Créez vos vidéos avec l’intelligence artificielle, gratuitement, directement depuis votre téléphone ! Une option que l’on trouve rarement sur un site de petites annonces. Touchez Vidéo I A et lancez-vous !", "en": "Big news on KOFAMIL! Create your videos with artificial intelligence, for free, right from your phone! An option you rarely find on a classified ads site. Tap A I Video and get started!", "es": "¡Novedad en KOFAMIL! ¡Cree sus videos con inteligencia artificial, gratis y directamente desde su teléfono! Una opción que rara vez se encuentra en un sitio de anuncios clasificados. ¡Pulse Video I A y empiece!", "ru": "Новинка на KOFAMIL! Создавайте видео с помощью искусственного интеллекта бесплатно, прямо со своего телефона! Такую возможность редко встретишь на сайте объявлений. Нажмите «Видео ИИ» и начните!", "zh": "KOFAMIL 重磅新功能！用人工智能制作视频，完全免费，用手机就能完成！这在分类广告网站上非常少见。点击“AI 视频”，马上开始吧！", "ar": "جديد على KOFAMIL! أنشئ فيديوهاتك بالذكاء الاصطناعي مجانًا، ومن هاتفك مباشرة! خيار نادرًا ما تجده في موقع للإعلانات المبوبة. اضغط فيديو بالذكاء الاصطناعي وابدأ الآن!"};
-const SCRIPT=()=>[NEWS[lang]||NEWS.fr,...SCRIPT0()];
+const SCRIPT=()=>[lang==='fr'?'Bonne année 2027 à venir !':'Happy New Year 2027 in advance!',NEWS[lang]||NEWS.fr,...SCRIPT0()];
 const SCRIPT0=()=>{const C=CO[country];if(SPK[lang])return SPK[lang].map(x=>x.replace('{C}',C[lang]));return lang==='en'?[
  'Welcome to KOFAMIL, classifieds in '+C.en+'.',
  'To buy, search by keyword, by city or by maximum price, or browse the categories: vehicles, real estate, phones, jobs, services and many more.',
  'To sell, tap Post an ad, add a photo, your price and your phone number. Buyers contact you directly on WhatsApp or by phone.',
- 'Save the ads you like in your favorites and find them again at any time.',
+ 'Add the items you like to your cart and find them again at any time.',
  'Businesses have their own categories: equipment, premises and goods. You can also see the career offers at KOFAMIL, and try the AI video tool.',
  'The site works in many countries and in six languages: French, English, Spanish, Russian, Chinese and Arabic. Change the country or the language at the top of the page.',
  'Any question? Tap Help, write your request, and our team will answer you right here.',
@@ -812,7 +817,7 @@ const SCRIPT0=()=>{const C=CO[country];if(SPK[lang])return SPK[lang].map(x=>x.re
 :['Bienvenue sur KOFAMIL, les petites annonces '+C.in+'.',
  'Pour acheter, cherchez par mot, par ville ou par prix maximum, ou parcourez les rubriques : véhicules, immobilier, téléphones, emploi, services, et bien d’autres.',
  'Pour vendre, touchez Publier une annonce, ajoutez une photo, votre prix et votre numéro. Les acheteurs vous contactent directement par WhatsApp ou par téléphone.',
- 'Ajoutez vos annonces préférées en favoris et retrouvez-les à tout moment.',
+ 'Ajoutez les articles qui vous intéressent au panier et retrouvez-les à tout moment.',
  'Les entreprises ont leurs propres rubriques : équipements, locaux et marchandises. Vous pouvez aussi consulter les offres de carrière chez KOFAMIL, et essayer notre outil Vidéo I A.',
  'Le site fonctionne dans de nombreux pays et en six langues : français, anglais, espagnol, russe, chinois et arabe. Changez le pays ou la langue en haut de la page.',
  'Une question ? Touchez Aide, écrivez votre demande, et notre équipe vous répond ici même.',
@@ -821,17 +826,30 @@ const mkBtn=()=>{btn=el('button');btn.id='wstop';btn.type='button';btn.dataset.q
  btn.innerHTML='<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
  btn.onclick=()=>{muted=true;stop(true)};document.body.append(btn)};
 function hide(){running=false;if(btn)btn.hidden=true}
-function stop(byUser){if(byUser)stopped=true;try{ss.cancel()}catch(e){}hide()}
+function stop(byUser){if(byUser)stopped=true;if(au)au.pause();try{ss.cancel()}catch(e){}hide()}
+let au=null;
+function snow(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const box=el('div','snow');box.setAttribute('aria-hidden','true');
+ for(let i=0;i<28;i++){const f=el('i','','❄');f.style.cssText='left:'+Math.random()*100+'%;font-size:'+(8+Math.random()*10)+'px;animation-duration:'+(3+Math.random()*3)+'s;animation-delay:'+Math.random()*2+'s';box.append(f)}
+ document.body.append(box);setTimeout(()=>box.remove(),8000)}
 function begin(){
- if(running||stopped||played||window.GLANG)return;running=true;
- const parts=SCRIPT(),L=lang,vs=ss.getVoices(),v=vs.filter(x=>x.lang.toLowerCase().startsWith(L)).map(x=>{const n=(x.name+' '+x.voiceURI).toLowerCase();let k=0;if(/natural|neural|online|premium|enhanced|siri|wavenet|google|studio/.test(n))k+=10;if(!x.localService)k+=3;if(/compact|espeak|robot/.test(n))k-=8;if(x.lang.toLowerCase().replace('_','-')===LOC[L].toLowerCase())k+=2;return[k,x]}).sort((a,b)=>b[0]-a[0]).map(a=>a[1])[0];
+  if(running||stopped||played||window.GLANG)return;
+  /* voix enregistrée (message.mp3 ou message.wav, en français) ; sinon voix de l’appareil */
+  if(lang==='fr'){running=true;const tryFile=list=>{if(!list.length){running=false;return speak()}const a=au=new Audio(list[0]);
+    a.onplaying=()=>{played=true;try{sessionStorage.setItem('welcomed','1')}catch(e){}if(!btn)mkBtn();if(!stopped)btn.hidden=false};
+    a.onended=()=>{hide();snow()};
+    a.play().catch(e=>{if(au!==a||!running)return;if(e.name==='NotAllowedError'){running=false;waitGesture()}else tryFile(list.slice(1))})};
+   return tryFile(['/message.mp3','/message.wav'])}
+  speak()}
+function speak(){
+  if(running||stopped||played)return;running=true;
+ const parts=SCRIPT(),L=lang,vs=ss.getVoices(),v=vs.filter(x=>x.lang.toLowerCase().startsWith(L)).map(x=>{const n=(x.name+' '+x.voiceURI).toLowerCase();let k=0;if(/natural|neural|online|premium|enhanced|siri|wavenet|google|studio/.test(n))k+=10;if(!x.localService)k+=3;if(/compact|espeak|robot/.test(n))k-=8;if(x.lang.toLowerCase().replace('_','-')===LOC[L].toLowerCase())k+=2;if(/\bmale\b|henri|paul|thomas|claude|nicolas|alain|yves|daniel|david|guy|mark/.test(n))k+=25;if(/female|denise|hortense|julie|amelie|amélie|audrey|marie|zira|samantha|eloise/.test(n))k-=25;return[k,x]}).sort((a,b)=>b[0]-a[0]).map(a=>a[1])[0];
  try{ss.cancel()}catch(e){}
  let started=false,blocked=false;
  const block=()=>{if(blocked||started)return;blocked=true;try{ss.cancel()}catch(e){}running=false;if(btn)btn.hidden=true;waitGesture()};
- parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p);u.lang=LOC[L];if(v)u.voice=v;u.rate=.94;u.pitch=1;u.volume=1;
+ parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p);u.lang=LOC[L];if(v)u.voice=v;u.rate=.94;u.pitch=.85;u.volume=1;
   if(i===0)u.onstart=()=>{started=true;played=true;try{sessionStorage.setItem('welcomed','1')}catch(e){}if(!btn)mkBtn();if(!stopped)btn.hidden=false};
   u.onerror=e=>{if(e.error==='not-allowed')block()};
-  if(i===parts.length-1)u.onend=()=>hide();
+  if(i===parts.length-1)u.onend=()=>{hide();snow()};
   ss.speak(u)});
  setTimeout(()=>{if(!started)block()},1500)}
 let waiting=false;
@@ -842,7 +860,7 @@ function waitGesture(){if(waiting||played||stopped)return;waiting=true;
 const sm=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){if(running)stop(true);return sm.apply(this,arguments)};
 addEventListener('pagehide',()=>stop(false));document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)stop(false)});
 /* changement de langue : l’audio repart dans la nouvelle langue (sauf si la personne l’a coupé elle-même) */
-addEventListener('kofamil:lang',()=>{if(muted||window.GLANG)return;try{ss.cancel()}catch(e){}running=false;stopped=false;played=false;if(btn)btn.hidden=true;begin()});
+addEventListener('kofamil:lang',()=>{if(au)au.pause();if(muted||window.GLANG)return;try{ss.cancel()}catch(e){}running=false;stopped=false;played=false;if(btn)btn.hidden=true;begin()});
 if(ss.getVoices().length)setTimeout(begin,600);else{let g=false;const go=()=>{if(g)return;g=true;begin()};ss.addEventListener('voiceschanged',()=>setTimeout(go,300),{once:true});setTimeout(go,1200)}
 })();
 </script>
