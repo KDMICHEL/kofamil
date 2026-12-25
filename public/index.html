@@ -526,7 +526,8 @@ function show(a){window._ad=a;
   try{const items=shared.filter(m=>m.owner===a.owner&&m.id!==a.id).map(({own,demo,owner,...r})=>r);const r=await sb.from('ads').update({items}).eq('user_id',a.owner);if(r.error)throw r.error;shared=shared.filter(m=>m.id!==a.id);$('#dv').close();render()}catch(e){x.textContent=t('Suppression impossible, réessayez')}};d.append(x)}
  const c=el('button','',t('Fermer'));c.onclick=()=>$('#dv').close();d.append(c);if(!$('#dv').open)$('#dv').showModal();
 }
-async function shrink(file,max=480){const im=await createImageBitmap(file),k=Math.min(1,max/Math.max(im.width,im.height)),c=el('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.6)}
+async function shrink(file,max=480){const im=await createImageBitmap(file),k=Math.min(1,max/Math.max(im.width,im.height)),c=el('canvas');c.width=im.width*k;c.height=im.height*k;const g=c.getContext('2d');g.drawImage(im,0,0,c.width,c.height);if(max>480)filigrane(g,c.width,c.height);return c.toDataURL('image/jpeg',.6)}
+function filigrane(g,w,h){const t=Math.max(14,Math.round(w/16));g.save();g.lineJoin='round';g.font='800 '+t+'px sans-serif';g.textAlign='right';g.textBaseline='bottom';g.lineWidth=Math.max(2,t/8);g.strokeStyle='rgba(0,0,0,.45)';g.fillStyle='rgba(255,255,255,.75)';g.strokeText('KOFAMIL',w-t/2,h-t/2);g.fillText('KOFAMIL',w-t/2,h-t/2);g.textAlign='center';g.textBaseline='middle';g.translate(w/2,h/2);g.rotate(-Math.PI/8);g.globalAlpha=.3;g.font='800 '+t*2+'px sans-serif';g.fillText('KOFAMIL',0,0);g.restore()}
 let GEO=null;
 const geoStat=m=>{$('#geos').textContent=m};
 const getGeo=()=>new Promise((ok,ko)=>{if(!navigator.geolocation)return ko(new Error('nogeo'));navigator.geolocation.getCurrentPosition(p=>{GEO={lat:+p.coords.latitude.toFixed(3),lng:+p.coords.longitude.toFixed(3)};ok(GEO)},ko,{enableHighAccuracy:true,timeout:15000,maximumAge:60000})});
