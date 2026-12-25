@@ -11,3 +11,6 @@ self.addEventListener('fetch',e=>{
   e.respondWith(fetch(r).then(res=>{const cp=res.clone();caches.open(C).then(c=>c.put('/',cp)).catch(()=>{});return res}).catch(()=>caches.match('/')));
  }
 });
+
+self.addEventListener('push',e=>{let d={};try{d=e.data.json()}catch(x){}e.waitUntil(self.registration.showNotification(d.title||'KOFAMIL',{body:d.body||'',icon:'/icon-192.png',badge:'/icon-192.png'}))});
+self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.matchAll({type:'window'}).then(l=>l.length?l[0].focus():clients.openWindow('/')))});
