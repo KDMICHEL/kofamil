@@ -562,7 +562,7 @@ f.onsubmit=async e=>{e.preventDefault();const err=$('#err'),v=Object.fromEntries
  catch(x){err.textContent=t('L’annonce n’a pas été publiée. Vérifiez la photo ou vos droits d’accès, puis réessayez.')}
  $('#send').disabled=false};
 const opt=(s,list)=>list.forEach(x=>s.add(new Option(x,x)));
-function panel(title,...nodes){$('#dx').classList.remove('big','help','msg','allc','acct','login');const c=el('button','',t('Fermer'));c.onclick=()=>$('#dx').close();$('#box').replaceChildren(el('strong','',title),...nodes,c);if(!$('#dx').open)$('#dx').showModal()}
+function panel(title,...nodes){$('#dx').classList.remove('big','help','msg','allc','acct','login','liv','choix');const c=el('button','',t('Fermer'));c.onclick=()=>$('#dx').close();$('#box').replaceChildren(el('strong','',title),...nodes,c);if(!$('#dx').open)$('#dx').showModal()}
 // Textes fixes de la page : on garde le français d’origine pour pouvoir changer de langue
 const STAT=[],tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
 for(let n;(n=tw.nextNode());){const k=n.nodeValue.trim();if(EN[k])STAT.push([n,n.nodeValue,k])}
@@ -608,8 +608,13 @@ $('#new').onclick=()=>$('#df').showModal();$('#cancel').onclick=()=>$('#df').clo
 $('#allb').onclick=()=>panel(t('Toutes les catégories'),...['Tout',...Object.keys(CATS)].map(c=>{const b=el('button','',(CATS[c]||'')+' '+t(c));b.onclick=()=>{cat=c;$('#dx').close();render();if(c==='Livraisons KOFAMIL')infoLivraison()};return b}));
 const waKofamil=txt=>window.open('https://wa.me/2250708702103?text='+encodeURIComponent(txt),'_blank','noopener');
 const GARANTIE='Livraison en 2 heures après le paiement. Sinon, votre argent est remboursé et l’article ou la nourriture est gratuit. Condition : le client doit se trouver dans la ville où la commande est exécutée.';
-function infoLivraison(){const c=el('button','opt','🛍️ Commander un article');c.onclick=()=>{$('#dx').close();cat='Tout';render()};const v=el('button','opt','📦 Faire livrer mon colis (vendeur)');v.onclick=()=>waKofamil('Bonjour KOFAMIL, je suis vendeur et je veux faire livrer un colis.\nArticle : \nDépart : \nDestination : \nTéléphone du client : ');
- panel('🛵 Livraisons KOFAMIL',el('div','',GARANTIE),el('small','','Ouvrez une annonce puis touchez « Commander avec livraison ».'),c,v)}
+function infoLivraison(){const c=el('button','opt','🛍️ Commander un article');c.onclick=()=>choisirArticle();const v=el('button','opt','📦 Faire livrer mon colis (vendeur)');v.onclick=()=>waKofamil('Bonjour KOFAMIL, je suis vendeur et je veux faire livrer un colis.\nArticle : \nDépart : \nDestination : \nTéléphone du client : ');
+ const m=el('button','opt','🛵 Se faire livrer par KOFAMIL');m.onclick=()=>waKofamil('Bonjour KOFAMIL, je veux me faire livrer :\nArticle : \nVille : \nMon adresse : \n\n'+GARANTIE);
+ panel('🛵 Livraisons KOFAMIL',el('div','',GARANTIE),el('small','','Choisissez une option.'),c,m,v);$('#dx').classList.add('liv')}
+function choisirArticle(){const q=el('input');q.type='search';q.placeholder='Chercher un article ou une ville';q.setAttribute('aria-label',q.placeholder);const g=el('div','cgrid');
+ const liste=()=>{const k=q.value.trim().toLowerCase(),L=shared.filter(a=>!a.own&&!['Emploi','Services'].includes(a.cat)&&(a.title+' '+a.city+' '+a.cat).toLowerCase().includes(k)).sort((x,y)=>y.t-x.t);
+  g.replaceChildren(...(L.length?L.map(a=>{const b=el('button','citem');b.type='button';b.append(photo(a),el('strong','',a.title),el('b','',money(a.price,a.country)),el('small','','📍 '+a.city));b.onclick=()=>{$('#dx').close();show(a)};return b}):[el('div','','Aucun article trouvé.')]))};
+ q.oninput=liste;panel('🛍️ Choisissez un article',q,g);$('#dx').classList.add('choix');liste()}
 function openCart(){cart=cart.filter(id=>all().some(a=>a.id===id));save('cart',JSON.stringify(cart));render();const items=all().filter(a=>cart.includes(a.id));
  const rows=items.map(a=>{const r=el('div','citem'),C=CO[a.country]||CO.ci,tel=telOf(a.tel,C),info=el('div','cinfo'),acts=el('div','cacts');
   if(a.img){const im=el('img');im.src=a.img;im.alt=a.title;r.append(im)}else r.append(el('div','cnoimg',CATS[a.cat]||'📦'));
@@ -1223,7 +1228,7 @@ function style(a){
  if(desc){desc.className='kdesc';body.append(desc)}if(map)body.append(map);
  if(cart){cart.classList.remove('cta');body.append(cart)}extra.forEach(b=>body.append(b));
  const bar=mk('div','dbar');if(wa)bar.append(wa);if(ca){ca.textContent='📞 Appeler ('+ca.getAttribute('href').slice(4)+')';bar.append(ca)}
- if(!a.demo&&!a.own){const liv=mk('button','kliv','🛵 Commander avec livraison');liv.type='button';liv.onclick=()=>waKofamil('Bonjour KOFAMIL, je veux commander avec livraison :\n'+a.title+' ('+price+') - '+a.city+'\nRéférence : '+a.id+'\nMon adresse : \n\n'+GARANTIE);body.append(liv,mk('small','',GARANTIE))}
+ if(!a.demo&&!a.own){const liv=mk('button','kliv','🛵 Se faire livrer par KOFAMIL');liv.type='button';liv.onclick=()=>waKofamil('Bonjour KOFAMIL, je veux commander avec livraison :\n'+a.title+' ('+price+') - '+a.city+'\nRéférence : '+a.id+'\nMon adresse : \n\n'+GARANTIE);bar.append(liv);body.append(mk('small','',GARANTIE))}
  d.replaceChildren(top,hero,...(imgs.length>1?[row]:[]),body,...(bar.children.length?[bar]:[]));
 }})();
 </script>
@@ -1307,6 +1312,18 @@ const oui=document.createElement('button');oui.textContent='Activer';oui.onclick
 const non=document.createElement('button');non.textContent='Plus tard';non.onclick=()=>b.remove();b.append(t,oui,non);document.body.append(b)})})();
 </script>
 <style>.kliv{width:100%;border:2px solid #ffd84a;border-radius:14px;background:#e67e00;color:#fff;font-weight:800}</style>
+<style>
+#dx.liv,#dx.choix{width:min(900px,96vw);max-width:96vw}
+#dx.choix #box>input{width:100%}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+#dx .citem{display:flex;flex-direction:column;gap:3px;width:100%;margin:0;padding:6px;text-align:left}.citem .ph{width:100%;aspect-ratio:4/3;display:grid;place-items:center;font-size:36px}.citem .ph img{width:100%;height:100%;object-fit:cover}.citem b{color:#ffd84a}
+#dv .kliv{flex:1 1 220px;background:#e67e00!important;border-color:#ffd84a!important}
+@media(min-width:800px){
+#dx.liv #box{display:grid!important;grid-template-columns:repeat(3,1fr)}#dx.liv #box>*{grid-column:1/-1;margin:0}#dx.liv #box>.opt{grid-column:auto;min-height:70px}
+#dv{width:min(1100px,95vw)!important;max-width:95vw!important;max-height:94vh}
+#dv #detail{display:grid!important;grid-template-columns:1fr 1fr;align-content:start;align-items:start;column-gap:6px}
+#dv #detail>*{grid-column:1/-1;min-width:0}#dv #detail>.hero{grid-column:1;grid-row:2}#dv #detail>.gal{grid-column:1;grid-row:3}#dv #detail>.dbody{grid-column:2;grid-row:2/span 2;margin-top:0}}
+</style>
 <div class="nl" aria-hidden="true"></div><div class="nr" aria-hidden="true"></div>
 <script>/* décor de fête : disparaît tout seul après le 10 janvier 2027 */
 if(new Date()<new Date(2027,0,11))document.documentElement.classList.add('noel');</script>
