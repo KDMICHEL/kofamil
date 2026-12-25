@@ -626,15 +626,27 @@ const cgarde=()=>{try{cmd?localStorage.setItem('cmd',JSON.stringify(cmd)):localS
 function commander(article){if(!uid)return account();if(cmd&&!cmd.fin)return suivi();
  const champ=(ph,v,type)=>{const i=el('input');i.placeholder=ph;i.setAttribute('aria-label',ph);i.value=v||'';if(type)i.type=type;return i};
  const art=champ('Article ou nourriture voulu',article),nom=champ('Votre nom',uname),tel=champ('Téléphone','','tel'),ville=champ('Ville / commune'),adr=champ('Adresse précise (quartier, repère)'),info=champ('Informations pour le livreur (facultatif)');
- let pos=null;const err=el('small');err.setAttribute('role','alert');
- const gps=el('button','opt','📍 Utiliser ma position');gps.type='button';gps.onclick=()=>{gps.textContent='📍 Recherche…';navigator.geolocation.getCurrentPosition(p=>{pos={lat:p.coords.latitude,lng:p.coords.longitude};gps.textContent='📍 Position enregistrée ✓'},()=>{gps.textContent='📍 Utiliser ma position';err.textContent='Position indisponible : précisez bien l’adresse.'},{timeout:10000})};
+ let pos=null,carte=true;const err=el('small');err.setAttribute('role','alert');
+ const zone=carteLivraison(p=>{pos=p;err.textContent=''},()=>{carte=false});
  const ok=el('button','opt cgo','✅ Valider la commande');ok.type='button';ok.onclick=async()=>{
   if([art,nom,tel,ville,adr].some(i=>!i.value.trim())||tel.value.replace(/\D/g,'').length<8){err.textContent='Remplissez l’article, le nom, le téléphone, la ville et l’adresse.';return}
+  if(!pos&&carte){err.textContent='Placez le point sur la carte puis touchez « Valider ce point ».';return}
   ok.disabled=true;const d={article:art.value.trim(),nom:nom.value.trim(),tel:tel.value.trim(),ville:ville.value.trim(),adresse:adr.value.trim(),info:info.value.trim(),position:pos?'https://maps.google.com/?q='+pos.lat+','+pos.lng:''};
   const r=await sb.from('commandes').insert({details:d}).select('id').single();
   if(r.error){ok.disabled=false;err.textContent='Commande non enregistrée. Réessayez ou écrivez-nous dans Aide. Ne payez rien.';return}
   cmd={id:r.data.id,d,limite:Date.now()+600000};cgarde();demarrer();suivi()};
- panel('🛵 Se faire livrer par KOFAMIL',el('div','',GARANTIE),art,nom,tel,ville,adr,info,gps,ok,err);$('#dx').classList.add('cform')}
+ panel('🛵 Se faire livrer par KOFAMIL',el('div','',GARANTIE),art,nom,tel,ville,adr,info,zone,ok,err);$('#dx').classList.add('cform')}
+let leaflet=null;
+const chargerCarte=()=>leaflet||(leaflet=new Promise((ok,ko)=>{if(window.L)return ok();const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';const j=document.createElement('script');j.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';j.onload=()=>ok();j.onerror=()=>{leaflet=null;j.remove();ko()};document.head.append(c,j)}));
+function carteLivraison(valider,panne){const z=el('div','kcarte'),info=el('small','','Touchez la carte ou déplacez le point sur votre porte, puis validez.'),m=el('div','kmap'),moi=el('button','opt','📍 Me localiser'),v=el('button','opt','✔ Valider ce point');moi.type=v.type='button';z.append(info,m,moi,v);
+ chargerCarte().then(()=>{const map=L.map(m).setView([5.3484,-4.0167],12);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+  const pin=L.marker(map.getCenter(),{draggable:true,icon:L.divIcon({className:'kpin',html:'📍',iconSize:[36,36],iconAnchor:[18,34]})}).addTo(map);
+  let place=false;const change=()=>{place=true;valider(null);v.textContent='✔ Valider ce point'};
+  map.on('click',e=>{pin.setLatLng(e.latlng);change()});pin.on('dragend',change);
+  moi.onclick=()=>{if(!navigator.geolocation){info.textContent='Position indisponible : placez le point à la main.';return}info.textContent='Recherche de votre position…';navigator.geolocation.getCurrentPosition(p=>{const c=[p.coords.latitude,p.coords.longitude];pin.setLatLng(c);map.setView(c,18);change();info.textContent='Position trouvée à environ '+Math.round(p.coords.accuracy)+' m près. Ajustez le point sur votre porte, puis validez.'},()=>{info.textContent='Position indisponible : placez le point à la main.'},{enableHighAccuracy:true,timeout:15000,maximumAge:0})};
+  v.onclick=()=>{if(!place){info.textContent='Placez d’abord le point chez vous : touchez la carte ou « Me localiser ».';return}const p=pin.getLatLng().wrap();valider({lat:+p.lat.toFixed(6),lng:+p.lng.toFixed(6)});v.textContent='Point validé ✓';info.textContent='Point enregistré : '+p.lat.toFixed(6)+', '+p.lng.toFixed(6)};
+  setTimeout(()=>{map.invalidateSize();moi.click()},200)}).catch(()=>{panne();info.textContent='Carte indisponible : décrivez précisément votre adresse.';m.remove();moi.remove();v.remove()});
+ return z}
 function suivi(){if(!cmd)return;const h=el('div','chrono'),etat=el('div'),nodes=[h,etat];
  if(!cmd.fin){const wa=el('button','opt','💬 Envoyer la commande et recevoir les instructions de paiement');wa.onclick=()=>waKofamil('Bonjour KOFAMIL, commande '+cmd.id.slice(0,8)+'\n'+Object.values(cmd.d).filter(Boolean).join('\n'));
   const paye=el('button','opt cgo',cmd.paye?'Paiement signalé ✓':'💰 J’ai payé');paye.disabled=!!cmd.paye;paye.onclick=async()=>{const r=await sb.rpc('declarer_paiement',{p_id:cmd.id});if(!r.error){cmd.paye=true;cgarde();suivi()}};nodes.push(wa,paye)}
@@ -649,7 +661,7 @@ async function verifier(){if(!cmd||cmd.fin)return;const r=await sb.from('command
 function demarrer(){clearInterval(ctim);let n=0;ctim=setInterval(()=>{tic();if(++n%10===0||(cmd&&Date.now()>=cmd.limite))verifier()},1000);tic()}
 document.body.append(cpill);if(cmd)setTimeout(()=>{if(cmd.fin)tic();else{demarrer();verifier()}},1500);
 async function commandesLivreur(){const r=await sb.from('commandes').select('*').order('cree_le',{ascending:false}).limit(30);
- const L=r.error?[el('div','','Liste indisponible : exécutez commandes.sql.')]:r.data.map(c=>{const b=el('div','ccard'),reste=new Date(c.cree_le).getTime()+600000-Date.now();b.append(el('strong','',c.details.article),el('small','',Object.values(c.details).slice(1).filter(Boolean).join(' · ')),el('small','',c.confirme_le?'✅ Confirmée':reste<=0?'⌛ Expirée'+(c.paye_le?' : À REMBOURSER':''):c.paye_le?'💰 Paiement signalé':'En attente'));
+ const L=r.error?[el('div','','Liste indisponible : exécutez commandes.sql.')]:r.data.map(c=>{const b=el('div','ccard'),reste=new Date(c.cree_le).getTime()+600000-Date.now();const u=String(c.details.position||'');if(u.startsWith('https://maps.google.com/?q=')){const l=el('a','','🗺️ Ouvrir le point sur la carte');l.href=u;l.target='_blank';l.rel='noopener';b.append(l)}b.append(el('strong','',c.details.article),el('small','',Object.values(c.details).slice(1).filter(Boolean).join(' · ')),el('small','',c.confirme_le?'✅ Confirmée':reste<=0?'⌛ Expirée'+(c.paye_le?' : À REMBOURSER':''):c.paye_le?'💰 Paiement signalé':'En attente'));
   if(!c.confirme_le&&reste>0){const k=el('button','opt','Confirmer le paiement reçu');k.onclick=async()=>{await sb.rpc('confirmer_commande',{p_id:c.id});commandesLivreur()};b.append(k)}return b});
  panel('📋 Commandes',...(L.length?L:[el('div','','Aucune commande.')]));$('#dx').classList.add('cform')}
 function openCart(){cart=cart.filter(id=>all().some(a=>a.id===id));save('cart',JSON.stringify(cart));render();const items=all().filter(a=>cart.includes(a.id));
@@ -1368,6 +1380,8 @@ const non=document.createElement('button');non.textContent='Plus tard';non.oncli
 @media(min-width:800px){#dx.cform #box:has(input){display:grid!important;grid-template-columns:1fr 1fr}#dx.cform #box:has(input)>*{grid-column:1/-1;margin:0}#dx.cform #box:has(input)>input{grid-column:auto}}
 </style>
 <style>#dv #detail>div:has(>.kliv){flex-wrap:wrap}#df{overflow-x:hidden}</style>
+<style>.kcarte{display:flex;flex-direction:column;gap:6px}.kmap{height:300px;min-height:300px;border-radius:12px;overflow:hidden;isolation:isolate}.kpin{font-size:32px;line-height:36px;text-align:center}.kmap a{color:#06c}
+#dx.cform #box{overflow-x:hidden}#dx.cform #box>input{box-sizing:border-box;min-width:0;max-width:100%}</style>
 <div class="nl" aria-hidden="true"></div><div class="nr" aria-hidden="true"></div>
 <script>/* décor de fête : disparaît tout seul après le 10 janvier 2027 */
 if(new Date()<new Date(2027,0,11))document.documentElement.classList.add('noel');</script>
