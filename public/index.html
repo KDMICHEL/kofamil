@@ -1247,4 +1247,23 @@ document.querySelectorAll('dialog').forEach(d=>{let sc=null,timer=0;
   knob.dataset.i=/Langue|Language/.test(d.textContent.slice(0,40))?'🌐':'≡'}
  d.addEventListener('scroll',draw,true);
  new MutationObserver(()=>{clearInterval(timer);bar.hidden=true;if(d.open){timer=setInterval(draw,300);setTimeout(draw,380)}}).observe(d,{attributes:true,attributeFilter:['open']})})})();</script>
+<style>
+#kc{max-width:1220px;margin:8px auto;padding:8px 8px 6px;border:2px solid #35ff6a88;border-radius:40px;background:linear-gradient(#063a1c,#021a0d);box-shadow:0 0 16px #35ff6a66,inset 0 0 18px #35ff6a33}
+#kc .kr{display:flex;align-items:center;gap:8px}
+#kc #cats{flex:1;min-width:0;margin:0;padding-left:4px;padding-right:4px;scroll-behavior:auto}
+#kc .kf{flex:none;width:42px;height:42px;min-height:0;margin:0;padding:0;border-radius:50%;border:2px solid #8cff8c;background:linear-gradient(#2fd83a,#0b7a1c);color:#fff;font-size:26px;line-height:1;font-weight:800;cursor:pointer;box-shadow:0 0 12px #35ff6a99!important}
+#kc .kt{position:relative;height:16px;margin:4px 54px 0;cursor:pointer;touch-action:none}
+#kc .kt::before{content:"";position:absolute;left:0;right:0;top:7px;height:3px;border-radius:3px;background:linear-gradient(90deg,#0000,#6dff6d,#0000);box-shadow:0 0 8px #35ff6a}
+#kc .kn{position:absolute;top:1px;height:14px;width:46px;border-radius:9px;background:linear-gradient(#d8ffd8,#2fd83a 45%,#0b7a1c);border:1px solid #c6ffc6;box-shadow:0 0 12px #35ff6a;cursor:grab}
+@media(max-width:600px){#kc{margin:6px;border-radius:28px;padding:6px 4px 4px}#kc .kf{width:30px;height:30px;font-size:19px}#kc .kr{gap:4px}#kc .kt{margin:2px 36px 0}}
+</style>
+<script>/* barre de défilement des catégories */
+(()=>{const c=document.getElementById('cats');if(!c)return;const k=document.createElement('div');k.id='kc';const row=document.createElement('div');row.className='kr';
+const mk=(t,l,n)=>{const b=document.createElement('button');b.type='button';b.className='kf';b.textContent=t;b.dataset.quiet='1';b.setAttribute('aria-label',l);b.onclick=()=>c.scrollBy({left:n*c.clientWidth*.7,behavior:'smooth'});return b};
+const tr=document.createElement('div'),kn=document.createElement('div');tr.className='kt';kn.className='kn';tr.append(kn);
+c.before(k);row.append(mk('‹','Catégories précédentes',-1),c,mk('›','Catégories suivantes',1));k.append(row,tr);
+const draw=()=>{const m=c.scrollWidth-c.clientWidth;kn.style.left=(m>0?c.scrollLeft/m:0)*(tr.clientWidth-kn.offsetWidth)+'px'};
+const to=x=>{const r=tr.getBoundingClientRect(),p=Math.min(1,Math.max(0,(x-r.left-kn.offsetWidth/2)/(r.width-kn.offsetWidth||1)));c.scrollLeft=p*(c.scrollWidth-c.clientWidth);draw()};
+tr.onpointerdown=e=>{tr.setPointerCapture(e.pointerId);to(e.clientX)};tr.onpointermove=e=>{if(tr.hasPointerCapture(e.pointerId))to(e.clientX)};
+c.addEventListener('scroll',draw,{passive:true});addEventListener('resize',draw);new MutationObserver(draw).observe(c,{childList:true});draw()})();</script>
 </body></html>
