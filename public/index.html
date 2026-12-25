@@ -1279,6 +1279,15 @@ html.noel #dx.acct .ax::after{content:"🎅";position:absolute;top:-10px;right:-
 #zm .zx{top:14px;right:14px}#zm .zp{left:10px;top:45%}#zm .zn{right:10px;top:45%}#zm .zl{bottom:16px;right:14px;width:auto;border-radius:24px;padding:0 16px;font-size:15px}
 #zm .znum{position:absolute;bottom:28px;left:16px;color:#fff}
 </style>
+<script>
+/* connexion obligatoire avant toute option (le choix de la langue et du pays reste libre) */
+(()=>{if(!sb)return;const CIBLE='button,a,input,select,textarea,label,summary,article,[role=button],[onclick],.card';
+let choix=false;document.getElementById('dx').addEventListener('close',()=>{choix=false});
+const libre=e=>{if(e.closest('#langb,#ctry')){choix=true;return true}if(choix&&e.closest('#dx'))return true;const x=e.closest('#dx.login,.kbar,#langb,#ctry');if(x)return true;const b=e.closest('button');return !!b&&/^(✕|×|←|Fermer)$/.test(b.textContent.trim())};
+const garde=ev=>{if(uid)return;const e=ev.target;if(!e.closest||!e.closest(CIBLE)||libre(e))return;ev.preventDefault();ev.stopImmediatePropagation();if(ev.type!=='keydown'||ev.key==='Enter'){const d=document.getElementById('dx');if(!(d.open&&d.classList.contains('login'))){if(d.open)d.close();account()}}};
+['click','mousedown','touchend','submit'].forEach(n=>addEventListener(n,garde,{capture:true,passive:false}));
+addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' ')garde(ev)},true)})();
+</script>
 <div class="nl" aria-hidden="true"></div><div class="nr" aria-hidden="true"></div>
 <script>/* décor de fête : disparaît tout seul après le 10 janvier 2027 */
 if(new Date()<new Date(2027,0,11))document.documentElement.classList.add('noel');</script>
