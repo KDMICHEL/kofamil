@@ -1266,4 +1266,18 @@ const draw=()=>{const m=c.scrollWidth-c.clientWidth;kn.style.left=(m>0?c.scrollL
 const to=x=>{const r=tr.getBoundingClientRect(),p=Math.min(1,Math.max(0,(x-r.left-kn.offsetWidth/2)/(r.width-kn.offsetWidth||1)));c.scrollLeft=p*(c.scrollWidth-c.clientWidth);draw()};
 tr.onpointerdown=e=>{tr.setPointerCapture(e.pointerId);to(e.clientX)};tr.onpointermove=e=>{if(tr.hasPointerCapture(e.pointerId))to(e.clientX)};
 c.addEventListener('scroll',draw,{passive:true});addEventListener('resize',draw);new MutationObserver(draw).observe(c,{childList:true});draw()})();</script>
+<style>
+.kfix{position:fixed!important;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:1220px;z-index:45;margin:0!important;padding-top:8px!important;padding-bottom:8px!important;background:linear-gradient(#0d6b3d,#064527)!important;border-radius:0 0 16px 16px;box-shadow:0 8px 20px #000a;box-sizing:border-box}
+#kq{width:170px;min-height:46px;height:46px;margin:0;padding:0 16px;border-radius:999px;border:1.5px solid #6dff9d;background:#05170f;color:#fff;font:inherit}
+#kq[hidden]{display:none}
+.kfix,.kfix #hr{flex-wrap:nowrap!important}.kfix #hr{flex:1;min-width:0}.kfix #kq{flex:1 1 120px;min-width:90px;max-width:220px}.kfix #ctry{display:none!important}.kfix .slogan{font-size:15px;padding-left:12px;margin-left:4px;white-space:nowrap}.kfix{gap:8px}@media(max-width:1440px){.kfix .brand canvas,.kfix h1 canvas{max-width:150px;height:auto}.kfix .slogan{font-size:13px}.kfix #hr{gap:5px}.kfix #hr>button{padding:6px 9px}}@media(max-width:1150px){.kfix h1{display:none!important}.kfix .slogan{display:flex!important;border-left:0;padding-left:0;margin-left:0;font-size:12px}.kfix #kq{min-width:60px;padding:0 10px}.kfix #hr>button{font-size:13px}}
+</style>
+<script>/* ordinateur : barre du haut épinglée avec recherche */
+(()=>{if(!matchMedia('(min-width:601px)').matches)return;addEventListener('load',()=>setTimeout(()=>{
+const hr=document.getElementById('hr'),q=document.getElementById('q');if(!hr||!q)return;const row=hr.parentElement,gap=document.createElement('div');row.before(gap);
+const k=document.createElement('input');k.id='kq';k.type='search';k.hidden=true;k.placeholder='🔍 Rechercher…';k.setAttribute('aria-label','Rechercher une annonce');hr.prepend(k);
+k.oninput=()=>{q.value=k.value;q.dispatchEvent(new Event('input',{bubbles:true}))};q.addEventListener('input',()=>{if(document.activeElement===q)k.value=q.value});
+k.onkeydown=e=>{if(e.key==='Enter')document.getElementById('grid').scrollIntoView({behavior:'smooth',block:'center'})};
+const upd=()=>{const fix=gap.getBoundingClientRect().top<0;if(fix&&!row.classList.contains('kfix'))gap.style.height=row.offsetHeight+'px';if(!fix)gap.style.height='0';row.classList.toggle('kfix',fix);k.hidden=!(fix||document.activeElement===k)};
+addEventListener('scroll',upd,{passive:true});k.addEventListener('blur',upd);upd()},50))})();</script>
 </body></html>
