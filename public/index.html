@@ -680,7 +680,22 @@ function mesVentes(){const L=ventes.map(v=>{const b=el('div','ccard'),min=Date.p
  panel('🧾 Mes ventes',...(L.length?L:[el('div','','Aucune commande pour vos articles.')]));$('#dx').classList.add('cform');vpeindre()}
 async function voirVentes(){if(!sb||!uid||document.hidden)return;const r=await sb.rpc('mes_ventes');if(r.error)return;ventes=r.data||[];vpeindre();
  const s=ventes.map(v=>v.id+':'+!!v.paye_le+!!v.vendeur_le+!!v.debut_livraison).join();if(s!==vvu&&$('#dx').open&&$('#box>strong')?.textContent==='🧾 Mes ventes'){vvu=s;mesVentes()}vvu=s}
-vpill.onclick=mesVentes;setTimeout(voirVentes,2000);setInterval(voirVentes,15000);setInterval(vpeindre,1000);document.addEventListener('visibilitychange',voirVentes);
+vpill.onclick=mesVentes;
+/* ADMINISTRATEUR : accès direct aux commandes à confirmer et aux demandes d'aide */
+const abar=el('div','abar'),acmd=el('button'),aaide=el('button');acmd.type=aaide.type='button';acmd.dataset.quiet=aaide.dataset.quiet='1';abar.hidden=true;abar.append(acmd,aaide);document.body.append(abar);
+let dejaVu=-1;
+acmd.onclick=()=>commandesLivreur();aaide.onclick=()=>$('#help').click();
+async function veilleAdmin(){if(!sb||!isAdmin){abar.hidden=true;return}abar.hidden=false;
+ const c=await sb.from('commandes').select('id,cree_le,paye_le,confirme_le').order('cree_le',{ascending:false}).limit(30);
+ const n=c.error?null:c.data.filter(x=>!x.confirme_le&&Date.now()<Date.parse(x.cree_le)+600000).length;
+ acmd.textContent=c.error?'🧾 Commandes (lecture refusée)':'🧾 Commandes à confirmer : '+n;acmd.classList.toggle('neuf',n>0);
+ if(n>dejaVu&&dejaVu>=0){try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}try{const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);g.gain.value=.15;o.frequency.value=880;o.start();o.stop(a.currentTime+.4)}catch(e){}}
+ if(n!==null)dejaVu=n;
+ const d=await sb.from('help_threads').select('id,status,help_messages(id,sender)').eq('status','open').limit(100);
+ const m=d.error?0:d.data.filter(x=>{const l=x.help_messages.sort((a,b)=>a.id-b.id).at(-1);return l&&l.sender==='user'}).length;
+ aaide.textContent=d.error?'💬 Demandes d’aide':'💬 Demandes d’aide : '+m;aaide.classList.toggle('neuf',m>0)}
+session.then(veilleAdmin);setInterval(veilleAdmin,10000);document.addEventListener('visibilitychange',veilleAdmin);
+setTimeout(voirVentes,2000);setInterval(voirVentes,15000);setInterval(vpeindre,1000);document.addEventListener('visibilitychange',voirVentes);
 async function commandesLivreur(){const r=await sb.from('commandes').select('*').order('cree_le',{ascending:false}).limit(30);
  const L=r.error?[el('div','','Liste indisponible : exécutez commandes.sql.')]:r.data.map(c=>{const b=el('div','ccard'),reste=new Date(c.cree_le).getTime()+600000-Date.now();const u=String(c.details.position||'');if(u.startsWith('https://maps.google.com/?q=')){const l=el('a','','🗺️ Ouvrir le point sur la carte');l.href=u;l.target='_blank';l.rel='noopener';b.append(l)}b.append(el('strong','',c.details.article),el('small','',Object.values(c.details).slice(1).filter(Boolean).join(' · ')),el('small','',c.debut_livraison?'✅ Validée : livraison en cours':c.confirme_le?(reste>0?'✅ Livreur validé, attente du vendeur':'⌛ Vendeur non validé : À REMBOURSER'):reste<=0?'⌛ Expirée'+(c.paye_le?' : À REMBOURSER':''):c.paye_le?'💰 Paiement signalé':'En attente'));
   if(!c.confirme_le&&reste>0){const k=el('button','opt','Confirmer le paiement reçu');k.onclick=async()=>{await sb.rpc('confirmer_commande',{p_id:c.id});commandesLivreur()};b.append(k)}return b});
@@ -1794,4 +1809,5 @@ const arret=()=>{jeu=false;fini=true;cancelAnimationFrame(fid)};
 b.onclick=()=>{c.hidden=!c.hidden;cmd.hidden=cmd2.hidden=c.hidden;arret();b.textContent=c.hidden?'🎮 Jouer : la course du livreur':'✕ Fermer le jeu';if(!c.hidden){neuf();dessin();z.scrollIntoView({block:'center'})}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&jeu){arret();score=0;dessin()}});
 })();</script>
+<style>.abar{position:fixed;right:10px;bottom:90px;z-index:70;display:flex;flex-direction:column;gap:8px}.abar[hidden]{display:none}.abar button{min-height:46px;padding:8px 14px;border-radius:999px;border:2px solid #7dff7d;background:#04250d;color:#fff;font-weight:800;box-shadow:0 4px 14px #000a}.abar button.neuf{background:#c2410c;border-color:#ffd84a}</style>
 </body></html>
