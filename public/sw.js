@@ -1,6 +1,6 @@
 // KOFAMIL : service worker. Réseau d'abord, la page enregistrée ne sert qu'hors ligne.
 // Changez le numéro de version à chaque mise en ligne pour forcer la mise à jour.
-const C='kofamil-v41';
+const C='kofamil-v43';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.add('/')).catch(()=>{}))});
 self.addEventListener('message',e=>{if(e.data==='SKIP_WAITING')self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
