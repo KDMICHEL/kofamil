@@ -156,7 +156,7 @@ select{text-overflow:ellipsis}
 .citem{display:grid;grid-template-columns:220px 1fr;gap:14px;background:var(--soft);border-radius:16px;padding:14px}
 .citem>img,.cnoimg{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px}
 .cnoimg{display:grid;place-items:center;font-size:64px}
-.cinfo{display:flex;flex-direction:column;gap:6px;min-width:0;overflow-wrap:anywhere}.cinfo h3,.cinfo p{margin:0}
+.cinfo{display:flex!important;flex-direction:row!important;flex-wrap:wrap;flex-direction:column;gap:6px;min-width:0;overflow-wrap:anywhere}.cinfo h3,.cinfo p{margin:0}
 .cprice{font-size:22px;color:#f77f00}
 .cacts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}.cacts>*{flex:1 1 160px}
 .ctotal{font-size:22px;font-weight:700}
@@ -563,7 +563,7 @@ f.onsubmit=async e=>{e.preventDefault();const err=$('#err'),v=Object.fromEntries
  catch(x){err.textContent=t('L’annonce n’a pas été publiée. Vérifiez la photo ou vos droits d’accès, puis réessayez.')}
  $('#send').disabled=false};
 const opt=(s,list)=>list.forEach(x=>s.add(new Option(x,x)));
-function panel(title,...nodes){$('#dx').classList.remove('big','help','msg','allc','acct','login','liv','choix','cform');const c=el('button','',t('Fermer'));c.onclick=()=>$('#dx').close();$('#box').replaceChildren(el('strong','',title),...nodes,c);if(!$('#dx').open)$('#dx').showModal()}
+function panel(title,...nodes){$('#dx').classList.remove('big','help','msg','allc','acct','login','liv','choix','cform','carr');const c=el('button','',t('Fermer'));c.onclick=()=>$('#dx').close();$('#box').replaceChildren(el('strong','',title),...nodes,c);if(!$('#dx').open)$('#dx').showModal()}
 // Textes fixes de la page : on garde le français d’origine pour pouvoir changer de langue
 const STAT=[],tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
 for(let n;(n=tw.nextNode());){const k=n.nodeValue.trim();if(EN[k])STAT.push([n,n.nodeValue,k])}
@@ -718,12 +718,37 @@ $('#catl').onclick=async()=>{
   nodes.push(el('strong','',t('Informations du don')),ta,el('small','',t('Image du don (QR code, facultatif)')),fi,sv,msg)}
  panel(t('Faire un don'),...nodes)};
 $('#favb').onclick=()=>{cat='Corbeille';render();$('#grid').scrollIntoView({behavior:'smooth'})};
-$('#jobs').onclick=()=>{const jb=el('div');jb.style.cssText='border:1px solid #8aa196;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px';
- jb.append(el('strong','',t('Manager')),el('small','',t('CDI · Côte d’Ivoire')),el('div','',t('Vous encadrez l’équipe, suivez les objectifs de vente et veillez à la qualité du service rendu aux utilisateurs.')),
- el('strong','',t('Profil recherché')),el('div','','• '+t('Expérience en management d’équipe')),el('div','','• '+t('Sens de l’organisation et du résultat')),el('div','','• '+t('Bonne maîtrise du français')));
- const ap=el('a','cta',t('Postuler par WhatsApp'));ap.href='https://wa.me/2250708702103?text='+encodeURIComponent(lang==='en'?'Hello, I am applying for the Manager position at KOFAMIL.':'Bonjour, je souhaite postuler au poste de Manager chez KOFAMIL.');ap.target='_blank';ap.rel='noopener';jb.append(ap);
- const am=el('a','cta',t('Postuler par e-mail'));am.href='mailto:konemichel39@gmail.com?subject='+encodeURIComponent(lang==='en'?'Application: Manager':'Candidature : poste de Manager')+'&body='+encodeURIComponent(lang==='en'?'Hello, I am applying for the Manager position at KOFAMIL.':'Bonjour, je souhaite postuler au poste de Manager chez KOFAMIL.');am.style.cssText='background:var(--bg);color:var(--ink);border:1px solid #8aa196';jb.append(am);
- panel(t('Carrière chez KOFAMIL'),jb,el('small','',t('Pour d’autres emplois, consultez la rubrique Emploi.')))};
+const cico=p=>{const s=el('span','ci');s.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';return s};
+const GENS='<circle cx="12" cy="7" r="3"/><path d="M6.500 20v-3c0-6 11-6 11 0v3"/><circle cx="4.500" cy="10" r="2"/><circle cx="19.500" cy="10" r="2"/><path d="M1 19v-2c0-2 2-3 4-3M23 19v-2c0-2-2-3-4-3"/>';
+const fenetre=(...n)=>{const x=el('button','cx','✕');x.type='button';x.setAttribute('aria-label',t('Fermer'));x.onclick=()=>$('#dx').close();const hd=el('div','chd');hd.append(cico('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3M3 12h18"/>'),el('span','ctit',t('Carrière chez KOFAMIL')),x);
+ panel('',hd,...n);$('#dx').classList.add('carr');const f=$('#box>button:last-child');f.replaceChildren(cico('<circle cx="12" cy="12" r="10"/><path d="m8 8 8 8M16 8l-8 8"/>'),el('span','',t('Fermer')))};
+const ligne=(tag,cls,ic,txt)=>{const b=el(tag,cls);b.append(cico(ic),el('span','',txt),el('i','','›'));return b};
+async function candidatures(){const L=el('div','cliste','Chargement…');fenetre(el('h3','','Candidatures reçues'),L);
+ const r=await sb.from('candidatures').select('*').order('le',{ascending:false}).limit(100);
+ if(r.error){L.textContent='Lecture impossible. Vérifiez que candidatures.sql a été exécuté.';return}
+ L.replaceChildren(...r.data.map(c=>{const d=el('div','ccard'),tel=el('a','',c.tel),sup=el('button','','Supprimer');tel.href='tel:'+c.tel.replace(/[^+\d]/g,'');d.append(el('strong','',c.nom),el('small','',new Date(c.le).toLocaleString('fr-FR')+' · '+c.poste),tel);
+  if(c.email){const m=el('a','',c.email);m.href='mailto:'+c.email;d.append(m)}if(c.ville)d.append(el('div','',c.ville));d.append(el('p','',c.message));
+  sup.type='button';sup.onclick=async()=>{if(sup.dataset.ok!=='1'){sup.dataset.ok='1';sup.textContent='Confirmer la suppression';return}const x=await sb.from('candidatures').delete().eq('id',c.id);if(x.error)sup.textContent='Échec, réessayez';else d.remove()};d.append(sup);return d}));
+ if(!r.data.length)L.textContent='Aucune candidature pour le moment.'}
+const postuler=()=>{const champ=(n,type,req,max)=>{const l=el('label','',n),i=el(type==='area'?'textarea':'input');if(type!=='area')i.type=type;else i.rows=4;i.required=req;i.maxLength=max;l.append(i);return[l,i]};
+ const[a,nom]=champ('Nom et prénom *','text',true,80),[b,tel]=champ('Téléphone *','tel',true,20),[c,mail]=champ('E-mail','email',false,120),[d,ville]=champ('Ville','text',false,80),[e,msg]=champ('Votre expérience *','area',true,1500);
+ const ok=el('button','cbtn vert','Envoyer ma candidature'),err=el('div','cerr'),ret=el('button','cbtn','‹ Retour');ok.type=ret.type='button';ret.onclick=()=>$('#jobs').onclick();
+ ok.onclick=async()=>{if(nom.value.trim().length<2||tel.value.replace(/\D/g,'').length<8||msg.value.trim().length<10){err.textContent='Indiquez votre nom, un téléphone valide et quelques mots sur votre expérience.';return}
+  if(mail.value&&!mail.checkValidity()){err.textContent='Adresse e-mail incorrecte.';return}ok.disabled=true;err.textContent='Envoi…';
+  try{const f={nom:nom.value.trim(),telephone:tel.value.trim(),email:mail.value.trim(),ville:ville.value.trim(),experience:msg.value.trim()};
+   const r=await sb.rpc('postuler',{p_nom:f.nom,p_tel:f.telephone,p_email:f.email,p_ville:f.ville,p_message:f.experience});if(r.error)throw r.error;
+   fetch('https://formsubmit.co/ajax/konemichel39@gmail.com',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({_subject:'Candidature Manager : '+f.nom,_template:'table',_captcha:'false',poste:'Manager',date:new Date().toLocaleString('fr-FR'),...f})}).catch(()=>{});fenetre(el('h3','','✅ Candidature envoyée'),el('p','','Merci. KOFAMIL vous contactera si votre profil est retenu.'))}
+  catch(x){ok.disabled=false;err.textContent=/trop/i.test(String(x&&x.message))?'Vous avez déjà postulé plusieurs fois. Réessayez demain.':'Envoi impossible. Réessayez ou utilisez l’e-mail.'}};
+ fenetre(el('h3','','Postuler : '+t('Manager')),a,b,c,d,e,err,ok,ret)};
+$('#jobs').onclick=()=>{const tete=el('div','cposte'),lieu=el('small');lieu.append(cico('<path d="M12 22s7-6.500 7-12a7 7 0 0 0-14 0c0 5.500 7 12 7 12z"/><circle cx="12" cy="10" r="2.500"/>'),el('span','',t('CDI · Côte d’Ivoire')));tete.append(el('h3','',t('Manager')),lieu);
+ const desc=el('div','cdesc');desc.append(cico(GENS),el('p','',t('Vous encadrez l’équipe, suivez les objectifs de vente et veillez à la qualité du service rendu aux utilisateurs.')));
+ const prof=el('div','cprof'),ttl=el('div','crprof'),ul=el('ul');ttl.append(cico('<circle cx="10" cy="10" r="7"/><path d="m21 21-6-6"/>'),el('strong','',t('Profil recherché')));['Expérience en management d’équipe','Sens de l’organisation et du résultat','Bonne maîtrise du français'].forEach(x=>ul.append(el('li','',t(x))));prof.append(ttl,ul,cico(GENS));
+ const am=ligne('a','cbtn','<rect x="3" y="5" width="18" height="14" rx="1"/><path d="m3 6 9 7 9-7"/>',t('Postuler par e-mail'));am.href='mailto:konemichel39@gmail.com?subject='+encodeURIComponent('Candidature : poste de Manager');
+ const ici=ligne('button','cbtn vert','<path d="M9 11V5a1.500 1.500 0 0 1 3 0v6l6 1.500-1.500 8H10l-4-6c1-1.500 2-1 3 0zM4 6 2.500 5M6 3 5 1.500M4 9H2"/>','Postuler ici sur KOFAMIL');ici.type='button';ici.onclick=postuler;
+ const info=el('p','cinfo'),lien=el('button','','Emploi');lien.type='button';lien.onclick=()=>{$('#dx').close();cat='Emploi';render();$('#grid').scrollIntoView({behavior:'smooth'})};info.append(el('b','','i'),el('span','','Pour d’autres emplois, consultez la rubrique '),lien);
+ const adm=el('button','cbtn','📥 Candidatures reçues');adm.type='button';adm.onclick=candidatures;
+ fenetre(tete,desc,prof,am,ici,info,...(isAdmin&&sb?[adm]:[]))};
+
 render();
 (async()=>{try{const [d,u]=await Promise.all([window.claude?.use('db'),window.claude?.use('user')]);const id=u&&await u.id();
  if(!d||!id){$('#status').textContent=t('Mode aperçu : les annonces publiées ne seront pas enregistrées.');return}
@@ -759,6 +784,7 @@ async function myAccount(){
  if(u&&(u.email_confirmed_at||u.phone_confirmed_at))side.append(el('span','averif','✔ Compte vérifié'));
  side.append(el('span','amail',uemail));
  const info=el('dl');[['Membre depuis',u&&u.created_at?new Date(u.created_at).toLocaleDateString('fr-FR'):'—'],['Niveau',isAdmin?'Administrateur':P.nom],['Annonces',mine.length+' / '+P.annonces],['Photos par annonce',String(P.photos)],['Statut','🟢 Actif']].forEach(([k,v])=>info.append(el('dt','',k),el('dd','',v)));
+ if(isAdmin&&sb){const bc=el('button','','📥 Voir les candidatures'),dd=el('dd');bc.type='button';bc.onclick=candidatures;dd.append(bc);info.append(el('dt','','Recrutement'),dd)}
  side.append(info,el('em','','Ensemble, plus forts !'));
  const sv=arow('e',t('Enregistrer le nom'),'gold');sv.dataset.quiet='1';
  sv.onclick=async()=>{const v=ni.value.trim();if(v.length<2){mm.textContent=t('Nom trop court.');return}const r=await sb.auth.updateUser({data:{name:v}});if(r.error)mm.textContent=t('Échec : ')+r.error.message;else{uname=v;nm.textContent=v;setProf();mm.textContent=t('Nom enregistré.')}};
@@ -1672,4 +1698,25 @@ dialog.appel button{display:block;width:100%;min-height:50px;margin:10px 0 0;bor
 dialog.appel button.vert{background:#0a9a1a}dialog.appel button.rouge{background:#c02424;border-color:#ff7a7a}
 @media(max-width:430px){#dx.msg.fil .mform .mmedia,#dx.msg.fil .mform .cta{width:62px!important;font-size:12px}#dx.fil .mform textarea{padding-left:54px;font-size:15px}}
 </style>
+<style>
+#dx.carr{width:min(560px,100vw);max-width:100vw;max-height:96vh;padding:10px;box-sizing:border-box;border:2px solid #35ff3f;border-radius:26px;background:linear-gradient(135deg,#06210a,#020503 35%,#020503 70%,#0a3a0e);color:#fff;box-shadow:0 0 24px #22ff3388,inset 0 0 20px #22ff3355}
+#dx.carr #box{display:flex;flex-direction:column;gap:10px}#dx.carr #box>strong:first-child{display:none}
+.carr .ci{display:inline-flex;flex:none}.carr .ci svg{width:24px;height:24px}
+.chd{display:flex;align-items:center;gap:10px;padding:6px;border:1px solid #6fe08a88;border-radius:22px}.chd>.ci{padding:8px 16px;border:2px solid #35ff3f;border-radius:18px;color:#35ff3f}.ctit{flex:1;font-weight:800;font-size:19px}
+#dx.carr .cx{flex:none;width:40px;height:40px;min-height:40px;margin:0;padding:0;border-radius:50%;border:1px solid #6fe08a88;background:#06150a;color:#fff}
+.cposte{border-left:6px solid #35ff3f;padding-left:12px}.carr h3{margin:0;font-size:30px;color:#fff}.cposte h3{font-size:36px}
+.cposte small{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border:2px solid #22c92e;border-radius:14px;background:#06300d;font-size:14px}
+.cdesc{display:flex;align-items:center;gap:12px}.cdesc .ci svg{width:52px;height:52px}.cdesc p{margin:0;padding-left:12px;border-left:2px solid #fff;font-size:14px}
+.cprof{position:relative}.crprof{display:inline-flex;align-items:center;gap:10px;padding:6px 18px;border:2px solid #22c92e;border-radius:14px;background:#06300d}
+.cprof ul{list-style:none;margin:8px 0 0;padding:0;position:relative;z-index:1;font-size:14px}.cprof li{display:flex;align-items:center;gap:10px;margin:5px 0}.cprof li::before{content:'✓';flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#22e02e;font-weight:900}
+.cprof>.ci{position:absolute;right:0;bottom:0;color:#22e02e;opacity:.55}.cprof>.ci svg{width:140px;height:120px;stroke-width:1}
+#dx.carr .cbtn,#dx.carr #box>button:last-child{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;box-sizing:border-box;min-height:52px;margin:0;padding:8px 18px;border:2px solid #b9c9c0;border-radius:24px;background:linear-gradient(#1c2620,#050806);color:#fff;font-weight:800;font-size:17px;text-decoration:none}
+#dx.carr .cbtn>span:not(.ci){flex:1;text-align:center}.cbtn i{font-style:normal;font-size:28px;line-height:1}
+#dx.carr .cbtn.vert{border-color:#7dff7d;background:linear-gradient(#18e018,#067a0c);box-shadow:0 0 16px #22ff3399}
+.cinfo{display:flex!important;flex-direction:row!important;flex-wrap:wrap;align-items:center;gap:8px;margin:0;font-style:italic;font-size:13px}.cinfo b{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#22e02e}
+#dx.carr .cinfo button{width:auto!important;display:inline!important;min-height:0;margin:0;padding:0;border:0;background:none;color:#35ff3f;font-weight:800;text-decoration:underline}
+.carr label{display:flex;flex-direction:column;gap:4px;font-size:14px}#dx.carr label input,#dx.carr label textarea{width:100%;box-sizing:border-box;background:#06150a;color:#fff;border:1px solid #35ff3f88;border-radius:12px;padding:10px;font:inherit}
+.cerr{color:#ffd21f;min-height:1em}.cliste{display:flex;flex-direction:column;gap:8px}.ccard{display:flex;flex-direction:column;gap:3px;padding:10px;border:1px solid #35ff3f88;border-radius:14px}.ccard a{color:#7dff7d}.ccard p{margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+<style>.cinfo>span{flex:1 1 0;min-width:0}#dx.carr .cinfo button{margin-left:auto!important}</style>
 </body></html>
