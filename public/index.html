@@ -1741,4 +1741,31 @@ dialog.appel button.vert{background:#0a9a1a}dialog.appel button.rouge{background
 </style>
 <style>.cinfo>span{flex:1 1 0;min-width:0}#dx.carr .cinfo button{margin-left:auto!important}</style>
 <style>.vpill{position:fixed;left:10px;bottom:70px;z-index:60;min-height:46px;padding:8px 16px;border-radius:999px;border:2px solid #7dff7d;background:#067a0c;color:#fff;font-weight:800}.vpill[hidden]{display:none}.vchrono{font-size:22px;font-weight:800;color:#ffd84a}</style>
+<style>#kjeu{max-width:640px;margin:16px auto 100px;padding:12px;border:2px solid #35ff6a88;border-radius:18px;background:#04180d;color:#fff;text-align:center}#kjeu canvas{display:block;width:100%;aspect-ratio:3/1;margin-top:8px;border-radius:12px;background:#021008;touch-action:none;cursor:pointer}#kjeu canvas[hidden]{display:none}#kjeu button{min-height:48px;padding:8px 22px;border-radius:999px;border:2px solid #7dff7d;background:#067a0c;color:#fff;font-weight:800}</style>
+<script>(()=>{
+const z=document.createElement('section');z.id='kjeu';z.innerHTML='<button type="button" data-quiet="1">🎮 Jouer : la course du livreur</button><canvas width="600" height="200" hidden tabindex="0" aria-label="Jeu : touchez pour sauter"></canvas>';
+const pied=document.getElementById('pied');pied?pied.before(z):document.body.append(z);
+const b=z.querySelector('button'),c=z.querySelector('canvas'),x=c.getContext('2d'),SOL=170;
+let y,v,obs,score,record=0,vit,attente,jeu=false,fini=true,fid=0,avant=0,finLe=0;try{record=+localStorage.getItem('kjeu')||0}catch(e){}
+const rect=(col,a,b_,w,h)=>{x.fillStyle=col;x.fillRect(a,b_,w,h)},rond=(col,a,b_,r)=>{x.fillStyle=col;x.beginPath();x.arc(a,b_,r,0,7);x.fill()};
+function dessin(){x.clearRect(0,0,600,200);rect('#35ff6a',0,SOL,600,3);
+ const p=SOL-y; /* scooter et livreur */
+ rond('#fff',52,p-9,9);rond('#fff',96,p-9,9);rect('#ff7a00',50,p-24,48,12);rect('#ff7a00',88,p-44,6,24);rect('#ffd21f',34,p-46,26,22);rect('#35ff6a',66,p-48,16,26);rond('#fff',76,p-57,9);
+ for(const o of obs){rect('#b9774a',o.x,SOL-o.h,o.w,o.h);rect('#ffd21f',o.x,SOL-o.h+o.h/2-3,o.w,5)}
+ x.fillStyle='#fff';x.font='bold 18px system-ui';x.textAlign='right';x.fillText('Record '+Math.floor(record)+'   '+Math.floor(score),588,26);
+ if(fini){x.textAlign='center';x.font='bold 22px system-ui';x.fillText(score?'Perdu ! Touchez pour rejouer':'Touchez pour démarrer et sauter',300,80)}}
+function neuf(){y=0;v=0;obs=[];score=0;vit=320;attente=1}
+function boucle(t){if(!jeu)return;const d=Math.min(.04,(t-avant)/1000||0);avant=t;
+ v-=1900*d;y=Math.max(0,y+v*d);if(!y)v=0;vit+=7*d;score+=10*d;attente-=d;
+ if(attente<=0){const h=26+Math.random()*24;obs.push({x:600,w:20+Math.random()*18,h});attente=.95+Math.random()*.9}
+ obs.forEach(o=>o.x-=vit*d);obs=obs.filter(o=>o.x+o.w>0);
+ if(obs.some(o=>o.x<100&&o.x+o.w>46&&y<o.h-4)){jeu=false;fini=true;finLe=Date.now();if(score>record){record=score;try{localStorage.setItem('kjeu',Math.floor(score))}catch(e){}}}
+ dessin();if(jeu)fid=requestAnimationFrame(boucle)}
+function toucher(){if(fini){if(Date.now()-finLe<500)return;neuf();fini=false;jeu=true;avant=performance.now();cancelAnimationFrame(fid);fid=requestAnimationFrame(boucle)}else if(!y)v=640}
+c.addEventListener('pointerdown',e=>{e.preventDefault();c.focus({preventScroll:true});toucher()});
+c.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();if(!e.repeat)toucher()}});
+const arret=()=>{jeu=false;fini=true;cancelAnimationFrame(fid)};
+b.onclick=()=>{c.hidden=!c.hidden;arret();b.textContent=c.hidden?'🎮 Jouer : la course du livreur':'✕ Fermer le jeu';if(!c.hidden){neuf();dessin();z.scrollIntoView({block:'center'})}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&jeu){arret();score=0;dessin()}});
+})();</script>
 </body></html>
