@@ -686,7 +686,7 @@ const abar=el('div','abar'),acmd=el('button'),aaide=el('button');acmd.type=aaide
 let dejaVu=-1;
 acmd.onclick=()=>commandesLivreur();aaide.onclick=()=>$('#help').click();
 async function veilleAdmin(){if(!sb||!isAdmin){abar.hidden=true;return}abar.hidden=false;
- const c=await sb.from('commandes').select('id,cree_le,paye_le,confirme_le').order('cree_le',{ascending:false}).limit(30);
+ const c=await sb.rpc('admin_commandes');
  const n=c.error?null:c.data.filter(x=>!x.confirme_le&&Date.now()<Date.parse(x.cree_le)+600000).length;
  acmd.textContent=c.error?'🧾 Commandes (lecture refusée)':'🧾 Commandes à confirmer : '+n;acmd.classList.toggle('neuf',n>0);
  if(n>dejaVu&&dejaVu>=0){try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}try{const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);g.gain.value=.15;o.frequency.value=880;o.start();o.stop(a.currentTime+.4)}catch(e){}}
@@ -696,9 +696,9 @@ async function veilleAdmin(){if(!sb||!isAdmin){abar.hidden=true;return}abar.hidd
  aaide.textContent=d.error?'💬 Demandes d’aide':'💬 Demandes d’aide : '+m;aaide.classList.toggle('neuf',m>0)}
 session.then(veilleAdmin);setInterval(veilleAdmin,10000);document.addEventListener('visibilitychange',veilleAdmin);
 setTimeout(voirVentes,2000);setInterval(voirVentes,15000);setInterval(vpeindre,1000);document.addEventListener('visibilitychange',voirVentes);
-async function commandesLivreur(){const r=await sb.from('commandes').select('*').order('cree_le',{ascending:false}).limit(30);
- const L=r.error?[el('div','','Liste indisponible : exécutez commandes.sql.')]:r.data.map(c=>{const b=el('div','ccard'),reste=new Date(c.cree_le).getTime()+600000-Date.now();const u=String(c.details.position||'');if(u.startsWith('https://maps.google.com/?q=')){const l=el('a','','🗺️ Ouvrir le point sur la carte');l.href=u;l.target='_blank';l.rel='noopener';b.append(l)}b.append(el('strong','',c.details.article),el('small','',Object.values(c.details).slice(1).filter(Boolean).join(' · ')),el('small','',c.debut_livraison?'✅ Validée : livraison en cours':c.confirme_le?(reste>0?'✅ Livreur validé, attente du vendeur':'⌛ Vendeur non validé : À REMBOURSER'):reste<=0?'⌛ Expirée'+(c.paye_le?' : À REMBOURSER':''):c.paye_le?'💰 Paiement signalé':'En attente'));
-  if(!c.confirme_le&&reste>0){const k=el('button','opt','Confirmer le paiement reçu');k.onclick=async()=>{await sb.rpc('confirmer_commande',{p_id:c.id});commandesLivreur()};b.append(k)}return b});
+async function commandesLivreur(){const r=await sb.rpc('admin_commandes');
+ const L=r.error?[el('div','','Liste indisponible : exécutez admin-commandes.sql. ('+r.error.message+')')]:r.data.map(c=>{const b=el('div','ccard'),reste=new Date(c.cree_le).getTime()+600000-Date.now();const u=String(c.details.position||'');if(u.startsWith('https://maps.google.com/?q=')){const l=el('a','','🗺️ Ouvrir le point sur la carte');l.href=u;l.target='_blank';l.rel='noopener';b.append(l)}b.append(el('strong','',c.details.article),el('small','',Object.values(c.details).slice(1).filter(Boolean).join(' · ')),el('small','',c.debut_livraison?'✅ Validée : livraison en cours':c.confirme_le?(reste>0?'✅ Livreur validé, attente du vendeur':'⌛ Vendeur non validé : À REMBOURSER'):reste<=0?'⌛ Expirée'+(c.paye_le?' : À REMBOURSER':''):c.paye_le?'💰 Paiement signalé':'En attente'));
+  if(!c.confirme_le&&reste>0){const k=el('button','opt','Confirmer le paiement reçu');k.onclick=async()=>{const z=await sb.rpc('admin_confirmer',{p_id:String(c.id)});if(z.error){k.textContent='Échec : '+z.error.message;return}commandesLivreur()};b.append(k)}return b});
  panel('📋 Commandes',...(L.length?L:[el('div','','Aucune commande.')]));$('#dx').classList.add('cform')}
 function openCart(){cart=cart.filter(id=>all().some(a=>a.id===id));save('cart',JSON.stringify(cart));render();const items=all().filter(a=>cart.includes(a.id));
  const rows=items.map(a=>{const r=el('div','citem'),C=CO[a.country]||CO.ci,tel=telOf(a.tel,C),info=el('div','cinfo'),acts=el('div','cacts');
