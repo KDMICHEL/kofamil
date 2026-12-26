@@ -1741,23 +1741,23 @@ dialog.appel button.vert{background:#0a9a1a}dialog.appel button.rouge{background
 </style>
 <style>.cinfo>span{flex:1 1 0;min-width:0}#dx.carr .cinfo button{margin-left:auto!important}</style>
 <style>.vpill{position:fixed;left:10px;bottom:70px;z-index:60;min-height:46px;padding:8px 16px;border-radius:999px;border:2px solid #7dff7d;background:#067a0c;color:#fff;font-weight:800}.vpill[hidden]{display:none}.vchrono{font-size:22px;font-weight:800;color:#ffd84a}</style>
-<style>#kjeu{max-width:640px;margin:16px auto 100px;padding:12px;border:2px solid #35ff6a88;border-radius:18px;background:#04180d;color:#fff;text-align:center}#kjeu canvas{display:block;width:100%;aspect-ratio:3/1;margin-top:8px;border-radius:12px;background:#021008;touch-action:none;cursor:pointer}#kjeu canvas[hidden],#kjeu .kcmd[hidden]{display:none}#kjeu .kcmd{display:flex;gap:8px;margin-top:8px;user-select:none;-webkit-user-select:none}#kjeu .kcmd button{flex:1;touch-action:none;padding:8px;font-size:14px}#kjeu button{min-height:48px;padding:8px 22px;border-radius:999px;border:2px solid #7dff7d;background:#067a0c;color:#fff;font-weight:800}</style>
+<style>#kjeu{max-width:900px;margin:16px auto 100px;padding:8px;border:2px solid #35ff6a88;border-radius:18px;background:#04180d;color:#fff;text-align:center}#kjeu canvas{display:block;width:100%;aspect-ratio:12/7;margin-top:8px;border-radius:12px;background:#021008;touch-action:none;cursor:pointer}#kjeu canvas[hidden],#kjeu .kcmd[hidden]{display:none}#kjeu .kcmd{display:flex;gap:8px;margin-top:8px;user-select:none;-webkit-user-select:none}#kjeu .kcmd button{flex:1;touch-action:none;padding:8px;font-size:14px}#kjeu button{min-height:48px;padding:8px 22px;border-radius:999px;border:2px solid #7dff7d;background:#067a0c;color:#fff;font-weight:800}</style>
 <script>(()=>{
-const z=document.createElement('section');z.id='kjeu';z.innerHTML='<button type="button" data-quiet="1">🎮 Jouer : la course du livreur</button><canvas width="600" height="200" hidden tabindex="0" aria-label="Jeu : touchez pour sauter"></canvas><div class="kcmd" hidden><button type="button" data-quiet="1">🏃 Quitter la moto</button><button type="button" data-quiet="1">⬇️ S’accroupir</button></div>';
+const z=document.createElement('section');z.id='kjeu';z.innerHTML='<button type="button" data-quiet="1">🎮 Jouer : la course du livreur</button><canvas width="480" height="280" hidden tabindex="0" aria-label="Jeu : touchez pour sauter"></canvas><div class="kcmd" hidden><button type="button" data-quiet="1">🏃 Quitter la moto</button><button type="button" data-quiet="1">⬇️ S’accroupir</button></div><div class="kcmd" hidden><button type="button" data-quiet="1">🔄 Rejouer</button></div>';
 const pied=document.getElementById('pied');pied?pied.before(z):document.body.append(z);
-const b=z.querySelector('button'),c=z.querySelector('canvas'),x=c.getContext('2d'),SOL=170;
-let y,v,obs,score,record=0,vit,attente,jeu=false,fini=true,fid=0,avant=0,finLe=0,pied_=false,bas=false,horloge=0;const cmd=z.querySelector('.kcmd'),[bq,ba]=cmd.children;try{record=+localStorage.getItem('kjeu')||0}catch(e){}
+const b=z.querySelector('button'),c=z.querySelector('canvas'),x=c.getContext('2d'),SOL=245;
+let y,v,obs,score,record=0,vit,attente,jeu=false,fini=true,fid=0,avant=0,finLe=0,pied_=false,bas=false,horloge=0;const [cmd,cmd2]=z.querySelectorAll('.kcmd'),[bq,ba]=cmd.children;try{record=+localStorage.getItem('kjeu')||0}catch(e){}
 const rect=(col,a,b_,w,h)=>{x.fillStyle=col;x.fillRect(a,b_,w,h)},rond=(col,a,b_,r)=>{x.fillStyle=col;x.beginPath();x.arc(a,b_,r,0,7);x.fill()};
 /* le temps change avec le score, puis le cycle recommence */
 const TEMPS=[['☀️ Beau temps','#5bb8e8','#dff3ff'],['☁️ Temps menaçant','#3d4650','#7b8188'],['🌧️ Pluie','#263440','#52626e'],['🌙 Nuit','#02061a','#14204a'],['⛈️ Orage','#0b0d17','#2a2f45']];
 const temps=()=>Math.floor(score/150)%TEMPS.length;
 const trait=(col,w,a,b_,c_,d)=>{x.strokeStyle=col;x.lineWidth=w;x.beginPath();x.moveTo(a,b_);x.lineTo(c_,d);x.stroke()};
-function ciel(){const k=temps(),g=x.createLinearGradient(0,0,0,SOL);g.addColorStop(0,TEMPS[k][1]);g.addColorStop(1,TEMPS[k][2]);x.fillStyle=g;x.fillRect(0,0,600,200);
+function ciel(){const k=temps(),g=x.createLinearGradient(0,0,0,SOL);g.addColorStop(0,TEMPS[k][1]);g.addColorStop(1,TEMPS[k][2]);x.fillStyle=g;x.fillRect(0,0,480,280);
  if(k===0)rond('#ffd21f',80,45,20);
  if(k===3){rond('#f4f1c8',80,42,16);rond(TEMPS[3][1],87,37,14);for(let i=0;i<30;i++)rect('#fff',(i*97)%600,(i*53)%100+8,2,2)}
  if(k===1||k===2||k===4)for(let i=0;i<5;i++){const a=((i*150-horloge*25)%750+750)%750-70,col=k===1?'#2a3038':'#1a222c';rond(col,a,34,20);rond(col,a+24,28,26);rond(col,a+50,36,18)}}
 function meteo(){const k=temps();if(k===2||k===4)for(let i=0;i<70;i++){const a=(i*83+horloge*90)%640,b_=(i*47+horloge*420)%SOL;trait('#bfe3ff99',1,a,b_,a-5,b_+12)}
- if(k===4&&horloge%3<.15){rect('#ffffff55',0,0,600,200);trait('#fff7a0',3,430,30,405,80);trait('#fff7a0',3,405,80,425,80);trait('#fff7a0',3,425,80,398,140)}}
+ if(k===4&&horloge%3<.15){rect('#ffffff55',0,0,480,280);trait('#fff7a0',3,430,30,405,80);trait('#fff7a0',3,405,80,425,80);trait('#fff7a0',3,425,80,398,140)}}
 function livreur(p){const c_=bas?20:0;
  if(!pied_){rond('#111',52,p-9,11);rond('#111',96,p-9,11);rond('#ddd',52,p-9,5);rond('#ddd',96,p-9,5);rect('#ff7a00',50,p-24,48,12);rect('#ff7a00',88,p-44,6,24);rect('#ffd21f',34,p-44+c_/2,26,22-c_/4);
   if(bas){rect('#35ff6a',58,p-34,28,12);rond('#fff',90,p-32,8)}else{rect('#35ff6a',66,p-48,16,26);rond('#fff',76,p-57,9)}
@@ -1765,22 +1765,23 @@ function livreur(p){const c_=bas?20:0;
  else{const pas=y?6:Math.sin(horloge*16)*9;
   if(bas){rect('#35ff6a',60,p-24,26,14);rond('#fff',90,p-24,8);trait('#35ff6a',5,66,p-12,54+pas/2,p);trait('#35ff6a',5,76,p-12,86-pas/2,p);rect('#ffd21f',48,p-28,14,14)}
   else{trait('#35ff6a',6,72,p-22,72+pas,p);trait('#35ff6a',6,72,p-22,72-pas,p);rect('#35ff6a',64,p-48,16,28);rond('#fff',74,p-56,9);rect('#ffd21f',48,p-46,16,20)}}}
-function dessin(){ciel();rect('#1d5c33',0,SOL,600,30);rect('#35ff6a',0,SOL,600,3);
+function dessin(){ciel();rect('#1d5c33',0,SOL,480,35);rect('#35ff6a',0,SOL,480,3);
  if(pied_&&!fini){rond('#111',12,SOL-9,9);rect('#ff7a00',0,SOL-22,22,9)}
  livreur(SOL-y);
  for(const o of obs){const t_=SOL-o.alt-o.h;if(o.alt){rect('#e8432e',o.x,t_,o.w,o.h);rect('#fff',o.x,t_+o.h/2-2,o.w,4);trait('#ccc',2,o.x+o.w/2,0,o.x+o.w/2,t_)}else{rect('#b9774a',o.x,t_,o.w,o.h);rect('#ffd21f',o.x,t_+o.h/2-3,o.w,5)}}
  meteo();
- x.fillStyle='#000a';x.fillRect(0,0,600,30);x.fillStyle='#fff';x.font='bold 17px system-ui';x.textAlign='left';x.fillText(TEMPS[temps()][0],10,21);x.textAlign='right';x.fillText('Record '+Math.floor(record)+'   '+Math.floor(score),590,21);
- if(fini){x.textAlign='center';x.font='bold 22px system-ui';x.fillStyle='#000b';x.fillRect(120,62,360,36);x.fillStyle='#fff';x.fillText(score?'Perdu ! Touchez pour rejouer':'Touchez pour démarrer et sauter',300,87)}}
+ x.fillStyle='#000a';x.fillRect(0,0,480,30);x.fillStyle='#fff';x.font='bold 17px system-ui';x.textAlign='left';x.fillText(TEMPS[temps()][0],10,21);x.textAlign='right';x.fillText('Record '+Math.floor(record)+'   '+Math.floor(score),470,21);
+ if(fini){x.textAlign='center';x.font='bold 22px system-ui';x.fillStyle='#000b';x.fillRect(60,92,360,36);x.fillStyle='#fff';x.fillText(score?'Perdu ! Touchez pour rejouer':'Touchez pour démarrer et sauter',240,117)}}
 function neuf(){y=0;v=0;obs=[];score=0;vit=300;attente=1;pied_=false;bas=false;bq.textContent='🏃 Quitter la moto'}
 function boucle(t){if(!jeu)return;const d=Math.min(.04,(t-avant)/1000||0);avant=t;horloge+=d;
  v-=1900*d*(bas&&y?2.5:1);y=Math.max(0,y+v*d);if(!y)v=0;vit+=(temps()===2||temps()===4?9:6)*d;score+=(pied_?8:12)*d;attente-=d;
- if(attente<=0){if(score>60&&Math.random()<.35)obs.push({x:600,w:34,h:22,alt:36});else obs.push({x:600,w:20+Math.random()*18,h:24+Math.random()*22,alt:0});attente=1+Math.random()*.9}
+ if(attente<=0){if(score>60&&Math.random()<.35)obs.push({x:480,w:34,h:22,alt:36});else obs.push({x:480,w:20+Math.random()*18,h:24+Math.random()*22,alt:0});attente=1+Math.random()*.9}
  obs.forEach(o=>o.x-=vit*d);obs=obs.filter(o=>o.x+o.w>0);
  const g=pied_?62:46,dr=pied_?84:100,haut=y+(bas?34:pied_?64:66);
  if(obs.some(o=>o.x<dr&&o.x+o.w>g&&y<o.alt+o.h-4&&haut>o.alt+2)){jeu=false;fini=true;finLe=Date.now();if(score>record){record=score;try{localStorage.setItem('kjeu',Math.floor(score))}catch(e){}}}
  dessin();if(jeu)fid=requestAnimationFrame(boucle)}
 bq.onclick=()=>{if(fini||y)return;pied_=!pied_;bq.textContent=pied_?'🛵 Reprendre la moto':'🏃 Quitter la moto'};
+cmd2.firstChild.onclick=()=>{arret();finLe=0;toucher()};
 const baisser=o=>{bas=o;if(!jeu)dessin()};
 ba.addEventListener('pointerdown',e=>{e.preventDefault();ba.setPointerCapture(e.pointerId);baisser(true)});
 ['pointerup','pointercancel','lostpointercapture'].forEach(n=>ba.addEventListener(n,()=>baisser(false)));
@@ -1790,7 +1791,7 @@ function toucher(){if(fini){if(Date.now()-finLe<500)return;neuf();fini=false;jeu
 c.addEventListener('pointerdown',e=>{e.preventDefault();c.focus({preventScroll:true});toucher()});
 c.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();if(!e.repeat)toucher()}});
 const arret=()=>{jeu=false;fini=true;cancelAnimationFrame(fid)};
-b.onclick=()=>{c.hidden=!c.hidden;cmd.hidden=c.hidden;arret();b.textContent=c.hidden?'🎮 Jouer : la course du livreur':'✕ Fermer le jeu';if(!c.hidden){neuf();dessin();z.scrollIntoView({block:'center'})}};
+b.onclick=()=>{c.hidden=!c.hidden;cmd.hidden=cmd2.hidden=c.hidden;arret();b.textContent=c.hidden?'🎮 Jouer : la course du livreur':'✕ Fermer le jeu';if(!c.hidden){neuf();dessin();z.scrollIntoView({block:'center'})}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&jeu){arret();score=0;dessin()}});
 })();</script>
 </body></html>
