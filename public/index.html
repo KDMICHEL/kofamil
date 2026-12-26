@@ -1382,6 +1382,12 @@ const non=document.createElement('button');non.textContent='Plus tard';non.oncli
 <style>#dv #detail>div:has(>.kliv){flex-wrap:wrap}#df{overflow-x:hidden}</style>
 <style>.kcarte{display:flex;flex-direction:column;gap:6px}.kmap{height:300px;min-height:300px;border-radius:12px;overflow:hidden;isolation:isolate}.kpin{font-size:32px;line-height:36px;text-align:center}.kmap a{color:#06c}
 #dx.cform #box{overflow-x:hidden}#dx.cform #box>input{box-sizing:border-box;min-width:0;max-width:100%}</style>
+<script>
+/* enveloppe dorée bien visible (en-tête et barre du bas) */
+(()=>{const svg='<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" style="vertical-align:middle"><rect x="2" y="4.5" width="20" height="15" rx="2.5" fill="#ffc21a" stroke="#5a3c00" stroke-width="1.5"/><path d="M3 6.5l9 7 9-7" fill="none" stroke="#5a3c00" stroke-width="2" stroke-linejoin="round"/></svg>';
+const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),L=[];let n;while(n=w.nextNode())if(/^\s*✉️?\s*$/.test(n.nodeValue)&&n.parentElement.closest('button'))L.push(n);
+L.forEach(n=>{const i=document.createElement('span');i.innerHTML=svg;n.replaceWith(i)})})();
+</script>
 <div class="nl" aria-hidden="true"></div><div class="nr" aria-hidden="true"></div>
 <script>/* décor de fête : disparaît tout seul après le 10 janvier 2027 */
 if(new Date()<new Date(2027,0,11))document.documentElement.classList.add('noel');</script>
