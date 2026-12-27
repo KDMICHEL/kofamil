@@ -990,7 +990,7 @@ async function adminHelp(openId,silent){
   nodes.push(el('strong','',t('Messages reçus')));
   if(!rows.length)nodes.push(el('div','',t('Aucune demande pour le moment.')));
   rows.forEach(r=>{const last=r.help_messages[r.help_messages.length-1],b=el('button','hitem'+(lastU(r)?' new':'')+(r.status==='open'?'':' off'));b.dataset.quiet='1';
-   b.append(el('strong','',(lastU(r)?'● ':'')+(r.contact||t('Visiteur'))+(r.status==='open'?'':' · '+t('Fermée'))),el('span','',last?apercu(last.body):''),el('small','',D(r.updated_at)));
+   b.append(el('strong','',(lastU(r)?'● ':'')+(r.contact||t('Visiteur'))+(r.status==='open'?'':' · '+t('Fermée'))),el('span','',last?last.body.slice(0,90):''),el('small','',D(r.updated_at)));
    b.onclick=()=>{sig='';adminHelp(r.id)};nodes.push(b)})}
  panel(t('Aide'),...nodes);leave();bottom();startTimer()}
 
@@ -1432,7 +1432,8 @@ function style(a){
  box.querySelectorAll(':scope>button:not(:last-child)').forEach(b=>{const m=b.textContent.trim().match(/^(\P{L}+)\s+(.+)$/u);if(!m)return;const i=document.createElement('span');i.className='cico';i.textContent=m[1];b.replaceChildren(i,document.createTextNode(m[2]))});
  const nav=document.createElement('div');nav.className='cnav';[['▲',-1],['▼',1]].forEach(([x,n])=>{const b=document.createElement('button');b.type='button';b.textContent=x;b.setAttribute('aria-label',n<0?'Monter':'Descendre');b.onclick=()=>box.scrollBy({top:n*box.clientHeight*.7,behavior:'smooth'});nav.append(b)});
  box.insertBefore(nav,box.lastElementChild);box.scrollTop=0});</script>
-<p style="text-align:center;font-size:12px;opacity:.7;padding:8px 16px 90px">Pour suivre la fréquentation, KOFAMIL reçoit le type d’appareil, le navigateur et les actions effectuées sur le site.</p>
+<p style="text-align:center;font-size:12px;opacity:.7;padding:8px 16px 0">Pour suivre la fréquentation, KOFAMIL reçoit le type d’appareil, le navigateur et les actions effectuées sur le site.</p>
+<p style="text-align:center;font-size:14px;font-weight:700;margin:0;padding:12px 16px 90px">© <span id="kan">2026</span> KOFAMIL. Tous droits réservés.</p><script>{const a=new Date().getFullYear();if(a>2026)document.getElementById("kan").textContent="2026–"+a}</script>
 <style>
 #dx.acct{width:min(760px,96vw);max-height:94vh;overflow:auto;padding:14px;border:2px solid #e9c33c;border-radius:22px;background:radial-gradient(circle at 20% 0,#12663a,#03200f 70%);color:#fff;box-shadow:0 0 24px #35ff6a55}
 #dx.acct #box{display:grid!important;grid-template-columns:230px 1fr;gap:10px 14px!important;align-items:start;max-height:none;overflow:visible}
