@@ -399,7 +399,7 @@ html.noel .nl,html.noel .nr{animation:lueur 2.5s ease-in-out infinite alternate}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 // À REMPLIR : Supabase > Project Settings > API
-const SUPABASE_URL='https://oryadqgomdyinwbspgcv.supabase.co',SUPABASE_ANON_KEY='sb_publishable_F-vGEtVw--aAT-0xZW4UPg_VmUhCehj';const sb=SUPABASE_URL&&window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
+const SUPABASE_URL='https://oryadqgomdyinwbspgcv.supabase.co',SUPABASE_ANON_KEY='sb_publishable_F-vGEtVw--aAT-0xZW4UPg_VmUhCehj';const sb=SUPABASE_URL&&window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{global:{fetch:(u,o={})=>{if(o.signal||/\/(storage|functions)\//.test(String(u)))return fetch(u,o);const c=new AbortController(),m=setTimeout(()=>c.abort(),25000);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(m))}}}):null;
 let uid=null,isAdmin=false;
 const session=sb?sb.auth.getSession().then(r=>{uid=r.data.session?.user.id||null;isAdmin=(r.data.session?.user.email||'').toLowerCase()==='konemichel39@gmail.com'}):Promise.resolve();
 if(sb)window.claude={use:async n=>{await session;if(n==='user')return{id:async()=>uid||'visiteur'};
@@ -631,11 +631,11 @@ function commander(article,vendeur,ad){if(!uid)return account();if(cmd&&!cmd.fin
  const ok=el('button','opt cgo','✅ Valider la commande');ok.type='button';ok.onclick=async()=>{
   if([art,nom,tel,ville,adr].some(i=>!i.value.trim())||tel.value.replace(/\D/g,'').length<8){err.textContent='Remplissez l’article, le nom, le téléphone, la ville et l’adresse.';return}
   if(!pos&&carte){err.textContent='Placez le point sur la carte puis touchez « Valider ce point ».';return}
-  ok.disabled=true;const d={article:art.value.trim(),nom:nom.value.trim(),tel:tel.value.trim(),ville:ville.value.trim(),adresse:adr.value.trim(),info:info.value.trim(),position:pos?'https://maps.google.com/?q='+pos.lat+','+pos.lng:''};
+  ok.disabled=true;let telv='';const d={article:art.value.trim(),nom:nom.value.trim(),tel:tel.value.trim(),ville:ville.value.trim(),adresse:adr.value.trim(),info:info.value.trim(),position:pos?'https://maps.google.com/?q='+pos.lat+','+pos.lng:''};
   const r=await sb.from('commandes').insert({details:d}).select('id').single();
   if(r.error){ok.disabled=false;err.textContent='Commande non enregistrée. Réessayez ou écrivez-nous dans Aide. Ne payez rien.';return}
-  if(vendeur){const l=await sb.rpc('lier_vendeur',{p_id:String(r.data.id),p_vendeur:vendeur,p_ad:String(ad)});if(l.error)console.error('lier_vendeur',l.error)}
-  cmd={id:r.data.id,d,limite:Date.now()+600000};cgarde();demarrer();suivi()};
+  if(vendeur){const l=await sb.rpc('lier_vendeur',{p_id:String(r.data.id),p_vendeur:vendeur,p_ad:String(ad)});if(l.error)console.error('lier_vendeur',l.error);else{sb.functions.invoke('commande-notif',{body:{id:String(r.data.id),vendeur,ad:String(ad)}}).then(z=>{if(z.error)console.error('commande-notif',z.error)});const x=shared.find(q=>q.owner===vendeur&&String(q.id)===String(ad));telv=x&&x.tel||''}}
+  cmd={id:r.data.id,d,telv,limite:Date.now()+600000};cgarde();demarrer();suivi()};
  panel('🛵 Se faire livrer par KOFAMIL',el('div','',GARANTIE),art,nom,tel,ville,adr,info,zone,ok,err);$('#dx').classList.add('cform')}
 let leaflet=null;
 const chargerCarte=()=>leaflet||(leaflet=new Promise((ok,ko)=>{if(window.L)return ok();const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';const j=document.createElement('script');j.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';j.onload=()=>ok();j.onerror=()=>{leaflet=null;j.remove();ko()};document.head.append(c,j)}));
@@ -649,7 +649,10 @@ function carteLivraison(valider,panne){const z=el('div','kcarte'),info=el('small
   setTimeout(()=>{map.invalidateSize();moi.click()},200)}).catch(()=>{panne();info.textContent='Carte indisponible : décrivez précisément votre adresse.';m.remove();moi.remove();v.remove()});
  return z}
 function suivi(){if(!cmd)return;const h=el('div','chrono'),etat=el('div'),nodes=[h,etat];
- if(!cmd.fin){const wa=el('button','opt','💬 Envoyer la commande et recevoir les instructions de paiement');wa.onclick=()=>waKofamil('Bonjour KOFAMIL, commande '+cmd.id.slice(0,8)+'\n'+Object.values(cmd.d).filter(Boolean).join('\n'));
+ if(!cmd.fin&&cmd.telv){const tv=el('a','opt','📞 Appeler le vendeur : '+cmd.telv);tv.href='tel:'+cmd.telv.replace(/[^+\d]/g,'');
+  const paye=el('button','opt cgo',cmd.paye?'Paiement signalé, en attente du vendeur ✓':'💰 J’ai payé le vendeur');paye.disabled=!!cmd.paye;paye.onclick=async()=>{const r=await sb.rpc('declarer_paiement',{p_id:cmd.id});if(!r.error){cmd.paye=true;cgarde();suivi()}};
+  nodes.push(el('div','','Payez directement le vendeur, à son numéro ci-dessous. Il validera votre paiement.'),tv,paye)}
+ else if(!cmd.fin){const wa=el('button','opt','💬 Envoyer la commande et recevoir les instructions de paiement');wa.onclick=()=>waKofamil('Bonjour KOFAMIL, commande '+cmd.id.slice(0,8)+'\n'+Object.values(cmd.d).filter(Boolean).join('\n'));
   const paye=el('button','opt cgo',cmd.paye?'Paiement signalé ✓':'💰 J’ai payé');paye.disabled=!!cmd.paye;paye.onclick=async()=>{const r=await sb.rpc('declarer_paiement',{p_id:cmd.id});if(!r.error){cmd.paye=true;cgarde();suivi()}};nodes.push(wa,paye)}
  else if(cmd.fin==='ok'){if(!cmd.livre){const fait=el('button','opt cgo','✅ J’ai reçu ma commande');fait.onclick=async()=>{if(fait.dataset.ok!=='1'){fait.dataset.ok='1';fait.textContent='Touchez encore pour confirmer la réception';return}fait.disabled=true;const r=await sb.rpc('marquer_livree',{p_id:String(cmd.id)});if(r.error){fait.disabled=false;fait.textContent='Échec, réessayez';return}cmd.livre=true;cgarde();clearInterval(ctim);tic();suivi()};nodes.push(fait)}
   const n=el('button','opt','Nouvelle commande');n.onclick=()=>{cmd=null;cgarde();cpill.hidden=true;commander('')};nodes.push(n)}
@@ -660,7 +663,7 @@ const duree=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),m=String(Math.floor(s/60
 function tic(){if(!cmd){cpill.hidden=true;return}
  if(cmd.livre){cpill.hidden=true;const c=$('#dx .chrono');if(c){c.textContent='✅';c.nextSibling.textContent='Commande livrée. Merci d’avoir choisi KOFAMIL.'}return}const ok=cmd.fin==='ok',reste=ok?(cmd.debut||Date.now())+DEUXH-Date.now():cmd.limite-Date.now(),txt=duree(reste);
  cpill.hidden=false;cpill.textContent=ok?'🛵 '+txt+' · Livraison':cmd.fin?'⚠️ Voir ma commande':'⏱ '+txt+' · Ma commande';
- const h=$('#dx .chrono');if(!h)return;h.textContent=txt;h.nextSibling.textContent=ok?(reste>0?'Paiement validé. Livraison en cours : voici le temps restant sur 2 heures.':'Délai de 2 heures dépassé. Écrivez-nous dans la rubrique Aide pour le remboursement.'):cmd.fin?FIN_MSG:(cmd.livreur?'✅ Livreur : validé. En attente du vendeur.':cmd.vend?'✅ Vendeur : validé. En attente du livreur.':'Payez et attendez la validation du livreur et du vendeur avant la fin du décompte.')}
+ const h=$('#dx .chrono');if(!h)return;h.textContent=txt;h.nextSibling.textContent=ok?(reste>0?'Paiement validé. Livraison en cours : voici le temps restant sur 2 heures.':'Délai de 2 heures dépassé. Écrivez-nous dans la rubrique Aide pour le remboursement.'):cmd.fin?FIN_MSG:(cmd.livreur?'✅ Livreur : validé. En attente du vendeur.':cmd.vend?'✅ Vendeur : validé. En attente du livreur.':(cmd.telv?'Payez le vendeur, puis attendez sa validation et celle du livreur avant la fin du décompte.':'Payez et attendez la validation du livreur et du vendeur avant la fin du décompte.'))}
 async function verifier(){if(!cmd||cmd.fin)return;const r=await sb.rpc('etat_commande',{p_id:String(cmd.id)});if(!cmd||cmd.fin||r.error)return;const e=r.data||{};
  cmd.livreur=!!e.confirme_le;cmd.vend=!!e.vendeur_le;
  if(e.debut_livraison){cmd.fin='ok';cmd.debut=Date.parse(e.debut_livraison)}else if(Date.now()>=cmd.limite)cmd.fin='expire';else{cgarde();return}cgarde();suivi()}
@@ -829,7 +832,9 @@ async function myAccount(){
  side.append(info,el('em','','Ensemble, plus forts !'));
  const sv=arow('e',t('Enregistrer le nom'),'gold');sv.dataset.quiet='1';
  sv.onclick=async()=>{const v=ni.value.trim();if(v.length<2){mm.textContent=t('Nom trop court.');return}const r=await sb.auth.updateUser({data:{name:v}});if(r.error)mm.textContent=t('Échec : ')+r.error.message;else{uname=v;nm.textContent=v;setProf();mm.textContent=t('Nom enregistré.')}};
- const out=arow('o',t('Se déconnecter'));out.onclick=async()=>{try{await window.pushSortie()}catch(e){}try{localStorage.removeItem('cmd')}catch(e){}await sb.auth.signOut();location.reload()};
+ const out=arow('o',t('Se déconnecter'));out.onclick=async()=>{out.disabled=true;out.querySelector('span:not(.aico)').textContent='Déconnexion…';const limite=p=>Promise.race([Promise.resolve(p).catch(()=>{}),new Promise(ok=>setTimeout(ok,2500))]);
+  await limite(window.pushSortie&&window.pushSortie());await limite(sb.auth.signOut({scope:'local'}));
+  try{localStorage.removeItem('cmd');Object.keys(localStorage).filter(k=>k.startsWith('sb-')&&k.includes('auth-token')).forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()};
  const ph=arow('p','Changer ma photo de profil');ph.onclick=()=>window.askPhoto&&window.askPhoto();
  const col=el('div','acol');col.append(field,sv,out,ph,mm);
  if(P===PLANS.gratuit){const up=arow('u','Passer à Premium');up.onclick=()=>window.open('https://wa.me/2250708702103?text='+encodeURIComponent('Bonjour, je souhaite l’abonnement Premium KOFAMIL pour le compte '+uemail),'_blank','noopener');col.insertBefore(up,mm)}
@@ -1140,26 +1145,27 @@ navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',e=>{
 const emettre=(id,m)=>joindre(id).then(c=>c.send({type:'broadcast',event:'s',payload:{...m,de:uid}}));
 const son=()=>{try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}ding()};
 const ecran=(titre,etat,boutons)=>{if(!boite){boite=el('dialog','appel');boite.addEventListener('cancel',e=>e.preventDefault());document.body.append(boite)}
- const au=boite.querySelector('audio')||el('audio');au.autoplay=true;
- boite.replaceChildren(el('strong','',titre),el('p','',etat),au,...boutons.map(([n,c,f])=>{const b=el('button',c,n);b.type='button';b.dataset.quiet='1';b.onclick=f;return b}));if(!boite.open)boite.showModal()};
+ const au=boite.querySelector('video.vdist')||el('video','vdist'),moi=boite.querySelector('video.vmoi')||el('video','vmoi');au.autoplay=moi.autoplay=true;au.playsInline=moi.playsInline=true;moi.muted=true;boite.classList.toggle('avecvideo',!!(AP&&AP.video));
+ boite.replaceChildren(el('strong','',titre),el('p','',etat),au,moi,...boutons.map(([n,c,f])=>{const b=el('button',c,n);b.type='button';b.dataset.quiet='1';b.onclick=f;return b}));if(!boite.open)boite.showModal()};
 const etat=t_=>{if(boite)boite.querySelector('p').textContent=t_};
 const fin=(msg,prevenir)=>{const a=AP;if(!a)return;AP=null;clearTimeout(a.to);clearInterval(a.rep);clearInterval(a.chr);if(prevenir)emettre(a.id,{t:'fin',n:a.n}).catch(()=>{});
- a.flux&&a.flux.getTracks().forEach(x=>x.stop());a.pc&&a.pc.close();if(boite){const au=boite.querySelector('audio');if(au)au.srcObject=null}
+ a.flux&&a.flux.getTracks().forEach(x=>x.stop());a.pc&&a.pc.close();if(boite)boite.querySelectorAll('video').forEach(v=>v.srcObject=null);
  if(msg){etat(msg);boite.querySelectorAll('button').forEach(b=>b.remove());setTimeout(()=>{if(!AP&&boite.open)boite.close()},3000)}else boite&&boite.close()};
-const enCours=a=>ecran(a.nom,'Connexion…',[['Couper le micro','',e=>{const p=a.flux.getAudioTracks()[0];p.enabled=!p.enabled;e.target.textContent=p.enabled?'Couper le micro':'Réactiver le micro'}],['Raccrocher','rouge',()=>fin('Appel terminé',true)]]);
+const retourner=async a=>{try{a.face=a.face==='environment'?'user':'environment';const n=(await navigator.mediaDevices.getUserMedia({video:{facingMode:a.face}})).getVideoTracks()[0];if(AP!==a){n.stop();return}const v=a.flux.getVideoTracks()[0],s=a.pc.getSenders().find(x=>x.track===v);await s.replaceTrack(n);a.flux.removeTrack(v);v.stop();a.flux.addTrack(n);boite.querySelector('.vmoi').srcObject=a.flux}catch(e){etat('Impossible de changer de caméra.')}};
+const enCours=a=>ecran(a.nom,'Connexion…',[...(a.video?[['🔄 Caméra avant / arrière','',()=>retourner(a)],['Couper la caméra','',e=>{const p=a.flux.getVideoTracks()[0];p.enabled=!p.enabled;e.target.textContent=p.enabled?'Couper la caméra':'Réactiver la caméra'}]]:[]),['Couper le micro','',e=>{const p=a.flux.getAudioTracks()[0];p.enabled=!p.enabled;e.target.textContent=p.enabled?'Couper le micro':'Réactiver le micro'}],['Raccrocher','rouge',()=>fin('Appel terminé',true)]]);
 const relais=async()=>{try{const r=await Promise.race([sb.functions.invoke('turn'),new Promise(ok=>setTimeout(ok,4000,null))]);if(r&&r.data&&r.data.iceServers)return{iceServers:[].concat(r.data.iceServers)}}catch(e){}return ICE};
-const preparer=async a=>{const conf=await relais();const flux=await navigator.mediaDevices.getUserMedia({audio:true});if(AP!==a){flux.getTracks().forEach(x=>x.stop());throw 0}a.flux=flux;const pc=a.pc=new RTCPeerConnection(conf);flux.getTracks().forEach(x=>pc.addTrack(x,flux));
- pc.ontrack=e=>{const au=boite.querySelector('audio');au.srcObject=e.streams[0];au.play().catch(()=>{})};
+const preparer=async a=>{const conf=await relais();const flux=await navigator.mediaDevices.getUserMedia({audio:true,video:a.video?{facingMode:'user',width:{ideal:640}}:false});if(AP!==a){flux.getTracks().forEach(x=>x.stop());throw 0}a.flux=flux;const pc=a.pc=new RTCPeerConnection(conf);flux.getTracks().forEach(x=>pc.addTrack(x,flux));if(a.video){const m=boite.querySelector('.vmoi');m.srcObject=flux;m.play().catch(()=>{})}
+ pc.ontrack=e=>{const au=boite.querySelector('.vdist');au.srcObject=e.streams[0];au.play().catch(()=>{})};
  pc.onconnectionstatechange=()=>{if(AP!==a)return;if(pc.connectionState==='connected'&&!a.chr){clearTimeout(a.to);let s=0;a.chr=setInterval(()=>{s++;etat('En communication '+String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0'))},1000)}if(pc.connectionState==='failed')fin('La connexion a échoué sur ce réseau.',true)};return pc};
 const local_=async pc=>{await pc.setLocalDescription();await new Promise(ok=>{if(pc.iceGatheringState==='complete')return ok();pc.addEventListener('icegatheringstatechange',()=>pc.iceGatheringState==='complete'&&ok());setTimeout(ok,2500)});return pc.localDescription.toJSON()};
-const appeler=async(id,nom)=>{if(AP)return;const a=AP={id,nom,n:String(Math.random())};ecran(nom,'Appel en cours…',[['Annuler','rouge',()=>fin('',true)]]);
- try{await joindre(id);const pc=await preparer(a),sdp=await local_(pc);if(AP!==a)return;const env=()=>emettre(id,{t:'appel',n:a.n,sdp}).catch(()=>{});env();a.rep=setInterval(env,4000);sb.rpc('appel_push',{p_thread:id}).then(()=>{},()=>{});a.to=setTimeout(()=>fin('Pas de réponse.',true),60000)}
- catch(e){if(AP===a)fin(e&&e.name==='NotAllowedError'?'Autorisez le micro pour appeler.':'Appel impossible pour le moment.')}};
+const appeler=async(id,nom,video)=>{if(AP)return;const a=AP={id,nom,video:!!video,n:String(Math.random())};ecran(nom,'Appel en cours…',[['Annuler','rouge',()=>fin('',true)]]);
+ try{await joindre(id);const pc=await preparer(a),sdp=await local_(pc);if(AP!==a)return;const env=()=>emettre(id,{t:'appel',n:a.n,v:a.video,sdp}).catch(()=>{});env();a.rep=setInterval(env,4000);sb.rpc('appel_push',{p_thread:id}).then(()=>{},()=>{});a.to=setTimeout(()=>fin('Pas de réponse.',true),60000)}
+ catch(e){if(AP===a)fin(e&&e.name==='NotAllowedError'?'Autorisez le micro'+(a.video?' et la caméra':'')+' pour appeler.':'Appel impossible pour le moment.')}};
 async function signal(id,m){if(!m)return;
  if(m.de===uid){if(m.t==='reponse'&&AP&&AP.n===m.n&&AP.entrant&&!AP.pc)fin('');return}
  if(m.t==='appel'){if(AP){if(AP.n!==m.n)emettre(id,{t:'occupe',n:m.n}).catch(()=>{});return}
-  const a=AP={id,n:m.n,nom:'Appel KOFAMIL',entrant:true};son();a.rep=setInterval(son,2500);a.to=setTimeout(()=>fin('Appel manqué'),60000);
-  ecran('Appel KOFAMIL','Appel entrant…',[['Répondre','vert',async()=>{clearInterval(a.rep);enCours(a);try{const pc=await preparer(a);await pc.setRemoteDescription(m.sdp);const sdp=await local_(pc);if(AP===a)await emettre(id,{t:'reponse',n:a.n,sdp})}catch(e){if(AP===a)fin(e&&e.name==='NotAllowedError'?'Autorisez le micro pour répondre.':'Appel impossible.',true)}}],['Refuser','rouge',()=>fin('',true)]]);return}
+  const a=AP={id,n:m.n,nom:'Appel KOFAMIL',entrant:true,video:!!m.v};son();a.rep=setInterval(son,2500);a.to=setTimeout(()=>fin('Appel manqué'),60000);
+  ecran('Appel KOFAMIL',a.video?'Appel vidéo entrant…':'Appel entrant…',[['Répondre','vert',async()=>{clearInterval(a.rep);enCours(a);try{const pc=await preparer(a);await pc.setRemoteDescription(m.sdp);const sdp=await local_(pc);if(AP===a)await emettre(id,{t:'reponse',n:a.n,sdp})}catch(e){if(AP===a)fin(e&&e.name==='NotAllowedError'?'Autorisez le micro'+(a.video?' et la caméra':'')+' pour répondre.':'Appel impossible.',true)}}],['Refuser','rouge',()=>fin('',true)]]);return}
  if(!AP||AP.n!==m.n)return;
  if(m.t==='reponse'&&!AP.entrant&&!AP.recu){const a=AP;a.recu=true;clearInterval(a.rep);enCours(a);try{await a.pc.setRemoteDescription(m.sdp)}catch(e){fin('Appel impossible.',true)}}
  else if(m.t==='occupe')fin('La personne est déjà en appel.');
@@ -1214,12 +1220,16 @@ async function chat(id,silent){
   try{await rpc('dm_send',{p_thread:id,p_body:v});sig='';await chat(id)}
   catch(x){err.textContent=t(/trop/i.test(String(x&&x.message))?'Trop de messages, patientez un peu.':'Message non envoyé, réessayez.');go.disabled=false}};
  let callb=null;if(!th.a_admin&&window.RTCPeerConnection){callb=el('button','cta','📞 '+t('Appeler'));callb.type='button';callb.dataset.quiet='1';callb.onclick=()=>appeler(th.id,label(th));joindre(th.id)}
- show_(head(t('Messages')),who_,...(callb?[callb]:[]),l,el('div','mwarn','🛡️ '+t('Voyez l’article avant de payer. N’envoyez pas d’avance.')),f2,err);
+ let vidb=null;if(callb){vidb=el('button','cta vbtn','📹 Appel vidéo');vidb.type='button';vidb.dataset.quiet='1';vidb.onclick=()=>appeler(th.id,label(th),true)}
+ let fiche=null;if(!th.a_admin){const ad=shared.find(x=>x.title===th.ad_title&&(x.owner===th.a||x.owner===th.b));fiche=el('div','dmad');
+  if(ad){const tx=el('span'),voir=el('button','','Voir l’annonce');voir.type='button';voir.dataset.quiet='1';voir.onclick=()=>{$('#dx').close();show(ad)};tx.append(el('strong','',ad.title),el('b','',money(ad.price,ad.country)+' · '+ad.city),el('small','',ad.desc||'Sans description'),voir);fiche.append(photo(ad),tx)}
+  else fiche.append(el('span','','Article : '+(th.ad_title||'')+' (annonce retirée ou indisponible)'))}
+ show_(head(t('Messages')),who_,...(fiche?[fiche]:[]),...(callb?[callb,vidb]:[]),l,el('div','mwarn','🛡️ '+t('Voyez l’article avant de payer. N’envoyez pas d’avance.')),f2,err);
  {const ic=p=>svg(p),dx=$('#dx');dx.classList.add('fil');
   const hd=$('#box .mhead'),x=hd.querySelector('.mx');hd.prepend(ic('<g fill="currentColor" stroke="none"><path d="M9.500 2C4.800 2 1 5 1 8.800c0 2 1 3.700 2.700 5L3 17l4-1.700c.8.2 1.600.3 2.500.3 4.700 0 8.500-3 8.500-6.800S14.200 2 9.500 2z"/><path d="M19.500 9.500c-.3 4.3-4.6 7.600-9.8 7.600 1.400 1.800 3.800 2.900 6.500 2.900.8 0 1.500-.1 2.200-.3L22 21.500l-.8-3c1.1-1 1.800-2.300 1.800-3.800 0-2.100-1.400-4-3.500-5.200z"/></g><g fill="#04250d" stroke="none"><circle cx="5.500" cy="9" r="1.300"/><circle cx="9.500" cy="9" r="1.300"/><circle cx="13.500" cy="9" r="1.300"/></g>'));
   const mid=el('div','mmid'),tl_=el('div','mtitre'),dot=el('span','avw tdot'+(ON.has(other(th))?' on':''));dot.dataset.u=other(th)||'';
   tl_.append(who_.querySelector('strong'),dot);const ph=who_.querySelector('.avw');ph.title='Ajouter ou retirer des favoris';ph.onclick=async()=>{await fv.onclick();err.textContent=favs().includes(th.id)?'★ Ajouté aux favoris':'Retiré des favoris'};mid.append(tl_);
-  if(callb){callb.replaceChildren(ic('<path fill="currentColor" d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2 5.6 1.3V21c-9.900 0-18-8.100-18-18h4.500l1.300 5.600z"/>'),el('span','',t('Appeler')));mid.append(callb)}
+  if(callb){callb.replaceChildren(ic('<path fill="currentColor" d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2 5.6 1.3V21c-9.900 0-18-8.100-18-18h4.500l1.300 5.600z"/>'),el('span','',t('Appeler')));mid.append(callb,vidb)}
   back.replaceChildren(ic('<path d="M20 12H4M10 6l-6 6 6 6"/>'),el('span','',t('Retour à la liste')));who_.replaceChildren(who_.querySelector('.avw'),mid,back);
   const fi=el('input'),md=el('button','mmedia');fi.type='file';fi.accept='image/*,video/*';fi.hidden=true;md.type='button';md.dataset.quiet='1';md.append(ic('<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="1.700"/><path d="m4 19 5-6 4 4 3-3 4 5"/>'),el('span','','Média'));md.onclick=()=>fi.click();
   fi.onchange=async()=>{const f=fi.files[0];if(!f)return;md.disabled=true;err.textContent='Envoi en cours…';try{await envoyerMedia(id,f);sig='';await chat(id)}catch(e){err.textContent=e.message||'Envoi impossible.';md.disabled=false}};go.before(md,fi);
@@ -1345,7 +1355,7 @@ nx.onclick=()=>{const ok=['title','cat','city'].every(k=>f.elements[k].reportVal
 f.addEventListener('keydown',e=>{if(e.key==='Enter'&&step===1&&e.target.tagName!=='TEXTAREA'){e.preventDefault();nx.click()}});
 g('df').addEventListener('close',()=>go(1));g('new').addEventListener('click',()=>go(1),true);go(1);
 /* notice sécurité dans le détail */
-const dd=g('detail'),ob=new MutationObserver(()=>{if(dd.querySelector('.secure')||!dd.querySelector('strong'))return;const n=document.createElement('div');n.className='secure';n.textContent='🛡️ Achat sécurisé : ne payez jamais avant d’avoir vu l’article. Rendez-vous dans un lieu public.';const a=dd.querySelector('a.cta');a?a.before(n):dd.append(n)});ob.observe(dd,{childList:true});
+const dd=g('detail'),ob=new MutationObserver(()=>{if(dd.querySelector('.secure')||!dd.querySelector('strong'))return;const n=document.createElement('div');n.className='secure';n.textContent='🛡️ Achat sécurisé : ne payez jamais avant d’avoir vu l’article, sauf pour une commande avec livraison KOFAMIL, payée au vendeur affiché dans la commande. Rendez-vous dans un lieu public.';const a=dd.querySelector('a.cta');a?a.before(n):dd.append(n)});ob.observe(dd,{childList:true});
 })();
 </script>
 <script>
@@ -1425,7 +1435,7 @@ function style(a){
  const ch=mk('div','chips');['📍 '+a.city,'🏷️ '+(a.cat||''),ago(a.t)?'🕒 '+ago(a.t):''].filter(Boolean).forEach(x=>ch.append(mk('span','',x)));body.append(ch);
  if(a.owner&&!a.demo){const sl=mk('div','sell'),who=mk('button','who'),av=mk('span','kav','👤'),tx=mk('span');tx.append(mk('strong','','Vendeur particulier'),mk('small','','Voir toutes ses annonces ›'));who.type='button';who.append(av,tx);who.onclick=()=>sellerPage(a.owner);avatarOf(a.owner,av);sl.append(who);if(dm){dm.textContent='💬 Discuter en direct ›';sl.append(dm)}body.append(sl)}
  else if(a.demo)body.append(mk('small','','Annonce d’exemple : aucun vendeur à contacter.'));
- body.append(mk('div','secure','🛡️ Achat sécurisé KOFAMIL : ne payez jamais avant d’avoir vu l’article. Rendez-vous dans un lieu public.'),mk('strong','dh','📄 Description'));
+ body.append(mk('div','secure','🛡️ Achat sécurisé KOFAMIL : ne payez jamais avant d’avoir vu l’article, sauf pour une commande avec livraison KOFAMIL, payée au vendeur affiché dans la commande. Rendez-vous dans un lieu public.'),mk('strong','dh','📄 Description'));
  if(desc){desc.className='kdesc';body.append(desc)}if(map)body.append(map);
  if(cart){cart.classList.remove('cta');body.append(cart)}extra.forEach(b=>body.append(b));
  const bar=mk('div','dbar');if(wa)bar.append(wa);if(ca){ca.textContent='📞 Appeler ('+ca.getAttribute('href').slice(4)+')';bar.append(ca)}
@@ -1540,6 +1550,48 @@ const non=document.createElement('button');non.textContent='Plus tard';non.oncli
 (()=>{const svg='<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" style="vertical-align:middle"><rect x="2" y="4.5" width="20" height="15" rx="2.5" fill="#ffc21a" stroke="#5a3c00" stroke-width="1.5"/><path d="M3 6.5l9 7 9-7" fill="none" stroke="#5a3c00" stroke-width="2" stroke-linejoin="round"/></svg>';
 const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),L=[];let n;while(n=w.nextNode())if(/^\s*✉️?\s*$/.test(n.nodeValue)&&n.parentElement.closest('button'))L.push(n);
 L.forEach(n=>{const i=document.createElement('span');i.innerHTML=svg;n.replaceWith(i)})})();
+</script>
+<style>
+.dmad{display:flex;gap:10px;flex:none;padding:8px;border:1px solid #3dbb3d;border-radius:14px;background:#06210f;color:#fff;text-align:left}.dmad .ph{width:84px;height:84px;flex:none;border-radius:10px;overflow:hidden;display:grid;place-items:center;font-size:32px}.dmad .ph img{width:100%;height:100%;object-fit:cover}
+.dmad>span{display:flex;flex-direction:column;gap:2px;min-width:0}.dmad b{color:#ffd84a}.dmad small{max-height:3.9em;overflow:auto;white-space:pre-wrap}.dmad button{align-self:flex-start;width:auto;min-height:0;margin:0;padding:3px 10px}
+#dx.fil .vbtn{margin-top:6px}
+dialog.appel video{display:none}dialog.appel.avecvideo{width:min(520px,96vw);padding:14px}dialog.appel.avecvideo video{display:block;background:#000;border-radius:14px}dialog.appel.avecvideo .vdist{width:100%;max-height:45vh;object-fit:contain}dialog.appel.avecvideo .vmoi{width:110px;margin:6px 0 0 auto}
+</style>
+<style>
+button:active{transform:scale(.97)}
+.kmsg{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));max-width:440px;margin:auto;padding:12px;border:2px solid #ffd84a;border-radius:14px;background:#3a2600;color:#fff;text-align:center}
+.krob{position:fixed;inset:0;margin:auto;width:min(340px,90vw);height:max-content;padding:18px;border:3px solid #7dff3c;border-radius:24px;background:#06321a;color:#fff;text-align:center;transition:transform .9s ease-in,opacity .9s ease-in}
+.krob svg{width:190px;height:220px;animation:ksaut .7s ease-in-out infinite alternate}@keyframes ksaut{to{transform:translateY(-10px)}}
+.kflash{animation:kflash 1s ease-in-out 3}@keyframes kflash{50%{box-shadow:0 0 0 5px #ffd84a}}
+</style>
+<script>
+/* messages d'erreur visibles, et petit robot après chaque publication */
+(()=>{const poser=(b,ms)=>{/* popover : au-dessus des fenêtres ouvertes */b.setAttribute('popover','manual');document.body.append(b);try{b.showPopover()}catch(e){}if(ms)setTimeout(()=>b.remove(),ms);return b};
+let dernier=0;const msg=t=>{if(Date.now()-dernier<6000)return;dernier=Date.now();const d=document.createElement('div');d.className='kmsg';d.setAttribute('role','alert');d.textContent=t;poser(d,5000)};
+addEventListener('unhandledrejection',()=>msg('L’action n’a pas abouti. Vérifiez votre connexion et réessayez.'));
+addEventListener('offline',()=>msg('Vous êtes hors connexion.'));
+document.addEventListener('annonce-publiee',e=>setTimeout(()=>{
+ const n=mine.length,total=Math.max(shared.length,n),d=document.createElement('div');d.className='krob';d.setAttribute('role','status');
+ d.innerHTML='<strong>✅ Annonce publiée !</strong><br><svg viewBox="0 0 190 220" aria-hidden="true"><rect x="25" y="8" width="140" height="66" rx="8" fill="#fff" stroke="#e9c33c" stroke-width="5"/><text x="95" y="42" text-anchor="middle" font-size="30" font-weight="800" fill="#06321a">'+n+'</text><text x="95" y="62" text-anchor="middle" font-size="13" fill="#06321a">publication(s) à vous</text><path d="M58 135L45 76M132 135L145 76" stroke="#9fb8ad" stroke-width="9" stroke-linecap="round"/><path d="M95 90V100" stroke="#9fb8ad" stroke-width="4"/><circle cx="95" cy="88" r="5" fill="#ffd84a"/><rect x="62" y="98" width="66" height="44" rx="14" fill="#dfeee6"/><circle cx="81" cy="118" r="7" fill="#0a9a1a"/><circle cx="109" cy="118" r="7" fill="#0a9a1a"/><path d="M82 131q13 9 26 0" stroke="#06321a" stroke-width="3" fill="none"/><rect x="56" y="146" width="78" height="48" rx="12" fill="#e67e00"/><path d="M76 194v18M114 194v18" stroke="#9fb8ad" stroke-width="12" stroke-linecap="round"/></svg><div>'+total+' annonce(s) sur KOFAMIL</div>';
+ poser(d);
+ setTimeout(()=>{const carte=[...document.querySelectorAll('article,.card')].find(c=>c.offsetParent&&c.textContent.includes(e.detail.title));
+  if(carte)carte.scrollIntoView({block:'center'});
+  requestAnimationFrame(()=>{const a=d.getBoundingClientRect(),b=carte&&carte.getBoundingClientRect();d.style.transform=b?'translate('+(b.left+b.width/2-a.left-a.width/2)+'px,'+(b.top+b.height/2-a.top-a.height/2)+'px) scale('+Math.min(1,b.width/a.width)+')':'scale(.1)';d.style.opacity='0'});
+  setTimeout(()=>{d.remove();if(carte)carte.classList.add('kflash')},950)},3000)},80))})();
+</script>
+<script>
+/* nouvelles annonces chez tout le monde sans actualiser la page */
+(()=>{if(!sb)return;let sig=null,occupe=false,complet=Date.now();
+function poser(rows,ids){shared=shared.filter(a=>!ids.includes(a.owner));rows.forEach(r=>{const own=r.user_id===uid,items=r.items||[];if(own)mine=items.slice();items.forEach(a=>shared.push({...a,demo:false,own,owner:r.user_id}))});render()}
+async function maj(){if(occupe||document.hidden)return;occupe=true;try{
+ const r=await sb.rpc('ads_signature');
+ if(!r.error&&Array.isArray(r.data)){const n=new Map(r.data.map(x=>[x.user_id,x.sig]));
+  if(sig){const change=[...n.keys()].filter(k=>sig.get(k)!==n.get(k)),parti=[...sig.keys()].filter(k=>!n.has(k));
+   if(change.length||parti.length){let rows=[];if(change.length){const q=await sb.from('ads').select('user_id,items').in('user_id',change);if(q.error)return;rows=q.data}poser(rows,[...change,...parti])}}
+  sig=n}
+ else if(Date.now()-complet>90000){complet=Date.now();const q=await sb.from('ads').select('user_id,items');if(!q.error)poser(q.data,[...new Set(shared.map(a=>a.owner))])} /* sans actualisation.sql */
+}catch(e){}finally{occupe=false}}
+session.then(()=>setTimeout(maj,3000));setInterval(maj,15000);document.addEventListener('visibilitychange',maj);addEventListener('online',maj)})();
 </script>
 <div class="nl" aria-hidden="true"></div><div class="nr" aria-hidden="true"></div>
 <script>/* décor de fête : disparaît tout seul après le 10 janvier 2027 */
