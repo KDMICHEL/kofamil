@@ -608,7 +608,7 @@ $('#langb').onclick=()=>panel(t('Langue'),...[['fr','Français'],['en','English'
 $('#new').onclick=()=>$('#df').showModal();$('#cancel').onclick=()=>$('#df').close();
 $('#allb').onclick=()=>panel(t('Toutes les catégories'),...['Tout',...Object.keys(CATS)].map(c=>{const b=el('button','',(CATS[c]||'')+' '+t(c));b.onclick=()=>{cat=c;$('#dx').close();render();if(c==='Livraisons KOFAMIL')infoLivraison()};return b}));
 const waKofamil=txt=>window.open('https://wa.me/2250708702103?text='+encodeURIComponent(txt),'_blank','noopener');
-const GARANTIE='Livraison en 2 heures après le paiement. Sinon, votre argent est remboursé et l’article ou la nourriture est gratuit. Condition : le client doit se trouver dans la ville où la commande est exécutée.';
+const GARANTIE='Nourriture : livraison en 2 heures maximum après le paiement. Autres articles : délai calculé selon la distance et la circulation, affiché avant de commander. Si le délai est dépassé, votre argent est remboursé et l’article ou la nourriture est gratuit. Condition : le client doit se trouver dans la ville où la commande est exécutée.';
 function infoLivraison(){const c=el('button','opt','🛍️ Commander un article');c.onclick=()=>choisirArticle();const v=el('button','opt','📦 Faire livrer mon colis (vendeur)');v.onclick=()=>waKofamil('Bonjour KOFAMIL, je suis vendeur et je veux faire livrer un colis.\nArticle : \nDépart : \nDestination : \nTéléphone du client : ');
  const m=el('button','opt','🛵 Se faire livrer par KOFAMIL');m.onclick=()=>commander('');
  const adm=el('button','opt','📋 Commandes à confirmer (livreur)');adm.onclick=()=>commandesLivreur();
@@ -626,8 +626,10 @@ const cgarde=()=>{try{cmd?localStorage.setItem('cmd',JSON.stringify(cmd)):localS
 function commander(article,vendeur,ad){if(!uid)return account();if(cmd&&!cmd.fin)return suivi();
  const champ=(ph,v,type)=>{const i=el('input');i.placeholder=ph;i.setAttribute('aria-label',ph);i.value=v||'';if(type)i.type=type;return i};
  const art=champ('Article ou nourriture voulu',article),nom=champ('Votre nom',uname),tel=champ('Téléphone','','tel'),ville=champ('Ville / commune'),adr=champ('Adresse précise (quartier, repère)'),info=champ('Informations pour le livreur (facultatif)');
- let pos=null,carte=true;const err=el('small');err.setAttribute('role','alert');
- const zone=carteLivraison(p=>{pos=p;err.textContent=''},()=>{carte=false});
+ let pos=null,carte=true,tm=null;const err=el('small');err.setAttribute('role','alert');const est=el('strong','','');
+ const demander=async b=>{try{const z=await sb.functions.invoke('delai-livraison',{body:b});return z.error||!z.data||!z.data.minutes?null:z.data}catch(e){return null}};
+ const estimer=p=>{clearTimeout(tm);if(!p||!vendeur){est.textContent=vendeur?'':'Délai confirmé par KOFAMIL après la commande.';return}est.textContent='Calcul du délai…';tm=setTimeout(async()=>{const z=await demander({vendeur,ad:String(ad),lat:p.lat,lng:p.lng});if(pos!==p)return;est.textContent=z?'🛵 '+(z.km!=null?z.km+' km · ':'')+'délai : '+hm(z.minutes)+(z.source==='approx'?' (estimation sans circulation)':z.source==='google'?' (circulation Google Maps)':' maximum'):'Calcul indisponible : délai à confirmer par KOFAMIL.'},700)};
+ const zone=carteLivraison(p=>{pos=p;err.textContent='';estimer(p)},()=>{carte=false});
  const ok=el('button','opt cgo','✅ Valider la commande');ok.type='button';ok.onclick=async()=>{
   if([art,nom,tel,ville,adr].some(i=>!i.value.trim())||tel.value.replace(/\D/g,'').length<8){err.textContent='Remplissez l’article, le nom, le téléphone, la ville et l’adresse.';return}
   if(!pos&&carte){err.textContent='Placez le point sur la carte puis touchez « Valider ce point ».';return}
@@ -635,8 +637,9 @@ function commander(article,vendeur,ad){if(!uid)return account();if(cmd&&!cmd.fin
   const r=await sb.from('commandes').insert({details:d}).select('id').single();
   if(r.error){ok.disabled=false;err.textContent='Commande non enregistrée. Réessayez ou écrivez-nous dans Aide. Ne payez rien.';return}
   if(vendeur){const l=await sb.rpc('lier_vendeur',{p_id:String(r.data.id),p_vendeur:vendeur,p_ad:String(ad)});if(l.error)console.error('lier_vendeur',l.error);else{sb.functions.invoke('commande-notif',{body:{id:String(r.data.id),vendeur,ad:String(ad)}}).then(z=>{if(z.error)console.error('commande-notif',z.error)});const x=shared.find(q=>q.owner===vendeur&&String(q.id)===String(ad));telv=x&&x.tel||''}}
-  cmd={id:r.data.id,d,telv,limite:Date.now()+600000};cgarde();demarrer();suivi()};
- panel('🛵 Se faire livrer par KOFAMIL',el('div','',GARANTIE),art,nom,tel,ville,adr,info,zone,ok,err);$('#dx').classList.add('cform')}
+  const dl=vendeur?await demander({id:String(r.data.id),vendeur,ad:String(ad),lat:pos&&pos.lat,lng:pos&&pos.lng}):null;
+  cmd={id:r.data.id,d,telv,delai:dl&&dl.minutes,limite:Date.now()+600000};cgarde();demarrer();suivi()};
+ panel('🛵 Se faire livrer par KOFAMIL',el('div','',GARANTIE),art,nom,tel,ville,adr,info,zone,est,ok,err);$('#dx').classList.add('cform')}
 let leaflet=null;
 const chargerCarte=()=>leaflet||(leaflet=new Promise((ok,ko)=>{if(window.L)return ok();const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';const j=document.createElement('script');j.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';j.onload=()=>ok();j.onerror=()=>{leaflet=null;j.remove();ko()};document.head.append(c,j)}));
 function carteLivraison(valider,panne){const z=el('div','kcarte'),info=el('small','','Touchez la carte ou déplacez le point sur votre porte, puis validez.'),m=el('div','kmap'),moi=el('button','opt','📍 Me localiser'),v=el('button','opt','✔ Valider ce point');moi.type=v.type='button';z.append(info,m,moi,v);
@@ -658,12 +661,12 @@ function suivi(){if(!cmd)return;const h=el('div','chrono'),etat=el('div'),nodes=
   const n=el('button','opt','Nouvelle commande');n.onclick=()=>{cmd=null;cgarde();cpill.hidden=true;commander('')};nodes.push(n)}
  else{const a=el('button','opt cgo','Ouvrir l’aide');a.onclick=()=>{$('#dx').close();cmd=null;cgarde();cpill.hidden=true;$('#help').click()};nodes.push(a)}
  panel('⏱ Ma commande',...nodes);$('#dx').classList.add('cform');tic()}
-const DEUXH=7200000;
+const DEUXH=7200000;const dms=()=>((cmd&&cmd.delai)||120)*60000,hm=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+String(m%60).padStart(2,'0'):'');
 const duree=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),m=String(Math.floor(s/60)%60).padStart(2,'0'),x=String(s%60).padStart(2,'0');return s>=3600?Math.floor(s/3600)+':'+m+':'+x:m+':'+x};
 function tic(){if(!cmd){cpill.hidden=true;return}
- if(cmd.livre){cpill.hidden=true;const c=$('#dx .chrono');if(c){c.textContent='✅';c.nextSibling.textContent='Commande livrée. Merci d’avoir choisi KOFAMIL.'}return}const ok=cmd.fin==='ok',reste=ok?(cmd.debut||Date.now())+DEUXH-Date.now():cmd.limite-Date.now(),txt=duree(reste);
+ if(cmd.livre){cpill.hidden=true;const c=$('#dx .chrono');if(c){c.textContent='✅';c.nextSibling.textContent='Commande livrée. Merci d’avoir choisi KOFAMIL.'}return}const ok=cmd.fin==='ok',reste=ok?(cmd.debut||Date.now())+dms()-Date.now():cmd.limite-Date.now(),txt=duree(reste);
  cpill.hidden=false;cpill.textContent=ok?'🛵 '+txt+' · Livraison':cmd.fin?'⚠️ Voir ma commande':'⏱ '+txt+' · Ma commande';
- const h=$('#dx .chrono');if(!h)return;h.textContent=txt;h.nextSibling.textContent=ok?(reste>0?'Paiement validé. Livraison en cours : voici le temps restant sur 2 heures.':'Délai de 2 heures dépassé. Écrivez-nous dans la rubrique Aide pour le remboursement.'):cmd.fin?FIN_MSG:(cmd.livreur?'✅ Livreur : validé. En attente du vendeur.':cmd.vend?'✅ Vendeur : validé. En attente du livreur.':(cmd.telv?'Payez le vendeur, puis attendez sa validation et celle du livreur avant la fin du décompte.':'Payez et attendez la validation du livreur et du vendeur avant la fin du décompte.'))}
+ const h=$('#dx .chrono');if(!h)return;h.textContent=txt;h.nextSibling.textContent=ok?(reste>0?'Paiement validé. Livraison en cours : voici le temps restant sur '+hm(dms()/60000)+'.':'Délai dépassé. Écrivez-nous dans la rubrique Aide pour le remboursement.'):cmd.fin?FIN_MSG:(cmd.livreur?'✅ Livreur : validé. En attente du vendeur.':cmd.vend?'✅ Vendeur : validé. En attente du livreur.':(cmd.telv?'Payez le vendeur, puis attendez sa validation et celle du livreur avant la fin du décompte.':'Payez et attendez la validation du livreur et du vendeur avant la fin du décompte.'))}
 async function verifier(){if(!cmd||cmd.fin)return;const r=await sb.rpc('etat_commande',{p_id:String(cmd.id)});if(!cmd||cmd.fin||r.error)return;const e=r.data||{};
  cmd.livreur=!!e.confirme_le;cmd.vend=!!e.vendeur_le;
  if(e.debut_livraison){cmd.fin='ok';cmd.debut=Date.parse(e.debut_livraison)}else if(Date.now()>=cmd.limite)cmd.fin='expire';else{cgarde();return}cgarde();suivi()}
@@ -1592,6 +1595,18 @@ async function maj(){if(occupe||document.hidden)return;occupe=true;try{
  else if(Date.now()-complet>90000){complet=Date.now();const q=await sb.from('ads').select('user_id,items');if(!q.error)poser(q.data,[...new Set(shared.map(a=>a.owner))])} /* sans actualisation.sql */
 }catch(e){}finally{occupe=false}}
 session.then(()=>setTimeout(maj,3000));setInterval(maj,15000);document.addEventListener('visibilitychange',maj);addEventListener('online',maj)})();
+</script>
+<style>dialog.kinfo{width:min(420px,92vw);padding:22px;border:3px solid #7dff3c;border-radius:20px;background:#06321a;color:#fff;text-align:center;font-size:17px}dialog.kinfo::backdrop{background:#000b}dialog.kinfo button{width:100%;min-height:52px;margin-top:14px;border:0;border-radius:14px;background:#e67e00;color:#fff;font-weight:800;font-size:18px}</style>
+<script>
+/* les deux validations sont faites : un texte invite le client et le vendeur à continuer */
+(()=>{const deja=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const informer=(cle,texte,suite)=>{if(deja(cle)||document.querySelector('dialog.kinfo,dialog.appel[open]'))return;
+ const d=document.createElement('dialog'),p=document.createElement('p'),b=document.createElement('button');d.className='kinfo';p.textContent=texte;b.type='button';b.textContent='Continuer';
+ b.onclick=()=>{try{localStorage.setItem(cle,'1')}catch(e){}d.close();d.remove();suite()};d.addEventListener('cancel',e=>e.preventDefault());d.append(p,b);document.body.append(d);d.showModal();try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}};
+setInterval(()=>{if(!uid||document.hidden)return;
+ if(cmd&&cmd.fin==='ok'&&!cmd.livre)informer('info-c:'+cmd.id,'✅ Votre commande est validée par le vendeur et par KOFAMIL. La livraison commence : gardez votre téléphone près de vous.',suivi);
+ const v=ventes.find(x=>x.debut_livraison&&!x.livre&&Date.now()-Date.parse(x.debut_livraison)<10800000);
+ if(v)informer('info-v:'+v.id,'✅ Vente validée par vous et par KOFAMIL. Préparez « '+v.article+' » et remettez-le au livreur KOFAMIL.',mesVentes)},2000)})();
 </script>
 <div class="nl" aria-hidden="true"></div><div class="nr" aria-hidden="true"></div>
 <script>/* décor de fête : disparaît tout seul après le 10 janvier 2027 */
