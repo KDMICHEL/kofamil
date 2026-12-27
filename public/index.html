@@ -651,34 +651,38 @@ function carteLivraison(valider,panne){const z=el('div','kcarte'),info=el('small
 function suivi(){if(!cmd)return;const h=el('div','chrono'),etat=el('div'),nodes=[h,etat];
  if(!cmd.fin){const wa=el('button','opt','💬 Envoyer la commande et recevoir les instructions de paiement');wa.onclick=()=>waKofamil('Bonjour KOFAMIL, commande '+cmd.id.slice(0,8)+'\n'+Object.values(cmd.d).filter(Boolean).join('\n'));
   const paye=el('button','opt cgo',cmd.paye?'Paiement signalé ✓':'💰 J’ai payé');paye.disabled=!!cmd.paye;paye.onclick=async()=>{const r=await sb.rpc('declarer_paiement',{p_id:cmd.id});if(!r.error){cmd.paye=true;cgarde();suivi()}};nodes.push(wa,paye)}
- else if(cmd.fin==='ok'){const n=el('button','opt','Nouvelle commande');n.onclick=()=>{cmd=null;cgarde();cpill.hidden=true;commander('')};nodes.push(n)}
+ else if(cmd.fin==='ok'){if(!cmd.livre){const fait=el('button','opt cgo','✅ J’ai reçu ma commande');fait.onclick=async()=>{if(fait.dataset.ok!=='1'){fait.dataset.ok='1';fait.textContent='Touchez encore pour confirmer la réception';return}fait.disabled=true;const r=await sb.rpc('marquer_livree',{p_id:String(cmd.id)});if(r.error){fait.disabled=false;fait.textContent='Échec, réessayez';return}cmd.livre=true;cgarde();clearInterval(ctim);tic();suivi()};nodes.push(fait)}
+  const n=el('button','opt','Nouvelle commande');n.onclick=()=>{cmd=null;cgarde();cpill.hidden=true;commander('')};nodes.push(n)}
  else{const a=el('button','opt cgo','Ouvrir l’aide');a.onclick=()=>{$('#dx').close();cmd=null;cgarde();cpill.hidden=true;$('#help').click()};nodes.push(a)}
  panel('⏱ Ma commande',...nodes);$('#dx').classList.add('cform');tic()}
 const DEUXH=7200000;
 const duree=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),m=String(Math.floor(s/60)%60).padStart(2,'0'),x=String(s%60).padStart(2,'0');return s>=3600?Math.floor(s/3600)+':'+m+':'+x:m+':'+x};
-function tic(){if(!cmd){cpill.hidden=true;return}const ok=cmd.fin==='ok',reste=ok?(cmd.debut||Date.now())+DEUXH-Date.now():cmd.limite-Date.now(),txt=duree(reste);
+function tic(){if(!cmd){cpill.hidden=true;return}
+ if(cmd.livre){cpill.hidden=true;const c=$('#dx .chrono');if(c){c.textContent='✅';c.nextSibling.textContent='Commande livrée. Merci d’avoir choisi KOFAMIL.'}return}const ok=cmd.fin==='ok',reste=ok?(cmd.debut||Date.now())+DEUXH-Date.now():cmd.limite-Date.now(),txt=duree(reste);
  cpill.hidden=false;cpill.textContent=ok?'🛵 '+txt+' · Livraison':cmd.fin?'⚠️ Voir ma commande':'⏱ '+txt+' · Ma commande';
  const h=$('#dx .chrono');if(!h)return;h.textContent=txt;h.nextSibling.textContent=ok?(reste>0?'Paiement validé. Livraison en cours : voici le temps restant sur 2 heures.':'Délai de 2 heures dépassé. Écrivez-nous dans la rubrique Aide pour le remboursement.'):cmd.fin?FIN_MSG:(cmd.livreur?'✅ Livreur : validé. En attente du vendeur.':cmd.vend?'✅ Vendeur : validé. En attente du livreur.':'Payez et attendez la validation du livreur et du vendeur avant la fin du décompte.')}
 async function verifier(){if(!cmd||cmd.fin)return;const r=await sb.rpc('etat_commande',{p_id:String(cmd.id)});if(!cmd||cmd.fin||r.error)return;const e=r.data||{};
  cmd.livreur=!!e.confirme_le;cmd.vend=!!e.vendeur_le;
  if(e.debut_livraison){cmd.fin='ok';cmd.debut=Date.parse(e.debut_livraison)}else if(Date.now()>=cmd.limite)cmd.fin='expire';else{cgarde();return}cgarde();suivi()}
-function demarrer(){clearInterval(ctim);let n=0;ctim=setInterval(()=>{tic();if(cmd&&!cmd.fin&&(++n%5===0||Date.now()>=cmd.limite))verifier()},1000);tic()}
+async function livree(){if(!cmd||cmd.fin!=='ok'||cmd.livre)return;const r=await sb.rpc('etat_commande',{p_id:String(cmd.id)});if(cmd&&!r.error&&r.data&&r.data.livre_le){cmd.livre=true;cgarde();clearInterval(ctim);tic()}}
+function demarrer(){clearInterval(ctim);let n=0;if(cmd&&cmd.livre){tic();return}ctim=setInterval(()=>{tic();if(++n%10===0)livree();if(cmd&&!cmd.fin&&(n%5===0||Date.now()>=cmd.limite))verifier()},1000);tic()}
 document.body.append(cpill);if(cmd)setTimeout(()=>{demarrer();verifier()},1500);
 /* VENDEUR : valider le paiement, puis suivre les 2 heures */
 const vpill=el('button','vpill');vpill.type='button';vpill.hidden=true;document.body.append(vpill);
 let ventes=[],vvu='';
 const aValider=v=>v.paye_le&&!v.vendeur_le&&Date.now()<Date.parse(v.cree_le)+600000;
-const enLivraison=v=>v.debut_livraison&&Date.now()<Date.parse(v.debut_livraison)+DEUXH;
+const enLivraison=v=>!v.livre&&v.debut_livraison&&Date.now()<Date.parse(v.debut_livraison)+DEUXH;
 const vpeindre=()=>{const n=ventes.filter(aValider).length,l=ventes.find(enLivraison);vpill.hidden=!n&&!l;vpill.textContent=n?'💰 Paiement à valider ('+n+')':l?'🛵 '+duree(Date.parse(l.debut_livraison)+DEUXH-Date.now())+' · Ma vente':'';
  document.querySelectorAll('#dx .vchrono').forEach(x=>x.textContent='🛵 Livraison : '+duree(+x.dataset.fin-Date.now()))};
 function mesVentes(){const L=ventes.map(v=>{const b=el('div','ccard'),min=Date.parse(v.cree_le)+600000;b.append(el('strong','',v.article));
-  if(v.debut_livraison){const c=el('div','vchrono');c.dataset.fin=Date.parse(v.debut_livraison)+DEUXH;b.append(c)}
+  if(v.livre)b.append(el('small','','📦 Livrée'));
+  else if(v.debut_livraison){const c=el('div','vchrono');c.dataset.fin=Date.parse(v.debut_livraison)+DEUXH;b.append(c)}
   else if(Date.now()>=min)b.append(el('small','','⌛ Commande expirée'));
   else if(v.vendeur_le)b.append(el('small','','✅ Vous avez validé. En attente du livreur.'));
   else if(v.paye_le){const k=el('button','opt cgo','✅ Valider le paiement');k.type='button';k.onclick=async()=>{k.disabled=true;const r=await sb.rpc('confirmer_vendeur',{p_id:String(v.id)});if(r.error){k.disabled=false;k.textContent='Échec, réessayez';return}await voirVentes();mesVentes()};b.append(el('small','','Le client signale avoir payé. Vérifiez avant de valider.'),k)}
   else b.append(el('small','','En attente du paiement du client.'));return b});
  panel('🧾 Mes ventes',...(L.length?L:[el('div','','Aucune commande pour vos articles.')]));$('#dx').classList.add('cform');vpeindre()}
-async function voirVentes(){if(!sb||!uid||document.hidden)return;const r=await sb.rpc('mes_ventes');if(r.error)return;ventes=r.data||[];vpeindre();
+async function voirVentes(){if(!sb||!uid||document.hidden)return;const r=await sb.rpc('mes_ventes');if(r.error)return;const liste=r.data||[];await Promise.all(liste.filter(v=>v.debut_livraison&&Date.now()<Date.parse(v.debut_livraison)+DEUXH).map(async v=>{const e=await sb.rpc('etat_commande',{p_id:String(v.id)});v.livre=!!(e.data&&e.data.livre_le)}));ventes=liste;vpeindre();
  const s=ventes.map(v=>v.id+':'+!!v.paye_le+!!v.vendeur_le+!!v.debut_livraison).join();if(s!==vvu&&$('#dx').open&&$('#box>strong')?.textContent==='🧾 Mes ventes'){vvu=s;mesVentes()}vvu=s}
 vpill.onclick=mesVentes;
 /* ADMINISTRATEUR : accès direct aux commandes à confirmer et aux demandes d'aide */
@@ -697,8 +701,9 @@ async function veilleAdmin(){if(!sb||!isAdmin){abar.hidden=true;return}abar.hidd
 session.then(veilleAdmin);setInterval(veilleAdmin,10000);document.addEventListener('visibilitychange',veilleAdmin);
 setTimeout(voirVentes,2000);setInterval(voirVentes,15000);setInterval(vpeindre,1000);document.addEventListener('visibilitychange',voirVentes);
 async function commandesLivreur(){const r=await sb.rpc('admin_commandes');
- const L=r.error?[el('div','','Liste indisponible : exécutez admin-commandes.sql. ('+r.error.message+')')]:r.data.map(c=>{const b=el('div','ccard'),reste=new Date(c.cree_le).getTime()+600000-Date.now();const u=String(c.details.position||'');if(u.startsWith('https://maps.google.com/?q=')){const l=el('a','','🗺️ Ouvrir le point sur la carte');l.href=u;l.target='_blank';l.rel='noopener';b.append(l)}b.append(el('strong','',c.details.article),el('small','',Object.values(c.details).slice(1).filter(Boolean).join(' · ')),el('small','',c.debut_livraison?'✅ Validée : livraison en cours':c.confirme_le?(reste>0?'✅ Livreur validé, attente du vendeur':'⌛ Vendeur non validé : À REMBOURSER'):reste<=0?'⌛ Expirée'+(c.paye_le?' : À REMBOURSER':''):c.paye_le?'💰 Paiement signalé':'En attente'));
-  if(!c.confirme_le&&reste>0){const k=el('button','opt','Confirmer le paiement reçu');k.onclick=async()=>{const z=await sb.rpc('admin_confirmer',{p_id:String(c.id)});if(z.error){k.textContent='Échec : '+z.error.message;return}commandesLivreur()};b.append(k)}return b});
+ const L=r.error?[el('div','','Liste indisponible : exécutez admin-commandes.sql. ('+r.error.message+')')]:r.data.map(c=>{const b=el('div','ccard'),reste=new Date(c.cree_le).getTime()+600000-Date.now();const u=String(c.details.position||'');if(u.startsWith('https://maps.google.com/?q=')){const l=el('a','','🗺️ Ouvrir le point sur la carte');l.href=u;l.target='_blank';l.rel='noopener';b.append(l)}b.append(el('strong','',c.details.article),el('small','',Object.values(c.details).slice(1).filter(Boolean).join(' · ')),el('small','',c.livre_le?'📦 Livrée':c.debut_livraison?'✅ Validée : livraison en cours':c.confirme_le?(reste>0?'✅ Livreur validé, attente du vendeur':'⌛ Vendeur non validé : À REMBOURSER'):reste<=0?'⌛ Expirée'+(c.paye_le?' : À REMBOURSER':''):c.paye_le?'💰 Paiement signalé':'En attente'));
+  if(!c.confirme_le&&reste>0){const k=el('button','opt','Confirmer le paiement reçu');k.onclick=async()=>{const z=await sb.rpc('admin_confirmer',{p_id:String(c.id)});if(z.error){k.textContent='Échec : '+z.error.message;return}commandesLivreur()};b.append(k)}
+  if(c.debut_livraison&&!c.livre_le){const f=el('button','opt','📦 Livraison effectuée');f.onclick=async()=>{if(f.dataset.ok!=='1'){f.dataset.ok='1';f.textContent='Touchez encore pour confirmer';return}f.disabled=true;const z=await sb.rpc('marquer_livree',{p_id:String(c.id)});if(z.error){f.disabled=false;f.textContent='Échec : '+z.error.message;return}commandesLivreur()};b.append(f)}return b});
  panel('📋 Commandes',...(L.length?L:[el('div','','Aucune commande.')]));$('#dx').classList.add('cform')}
 function openCart(){cart=cart.filter(id=>all().some(a=>a.id===id));save('cart',JSON.stringify(cart));render();const items=all().filter(a=>cart.includes(a.id));
  const rows=items.map(a=>{const r=el('div','citem'),C=CO[a.country]||CO.ci,tel=telOf(a.tel,C),info=el('div','cinfo'),acts=el('div','cacts');
